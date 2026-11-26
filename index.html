@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="showdown2000.fun cards valued from real games: usage, pooled stats, runs added per game, and bargains vs points.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="showdown2000.fun Card Results">
+<meta property="og:description" content="1,904 cards valued from real games across 1,261 teams: who uses them, what they did, and which are bargains for their points.">
+<meta property="og:url" content="https://peterselj.github.io/showdown2000analysis/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0e131a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23142031'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial Narrow,Arial,sans-serif' font-weight='700' font-size='17' fill='%23fff'%3E20%3C/text%3E%3C/svg%3E">
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>showdown2000.fun Card Results</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -141,20 +150,95 @@ footer p { margin: 0; }
 .tile .k { font-family: var(--display); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .tile .v { font-family: var(--display); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tile .u { font-size: 12px; color: var(--muted); }
+/* Header: title + help button, then three headline numbers. Everything explanatory lives in the help dialog. */
+header.top { padding-block: 22px 16px; }
+.title-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; justify-content: space-between; }
+.title-row > div { display: grid; gap: 8px; min-width: 0; flex: 1 1 320px; }
+.help-btn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .03em; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 7px; cursor: pointer; white-space: nowrap; }
+.help-btn:hover { border-color: var(--accent); }
+.help-btn .q { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--surface); font-weight: 700; font-size: 16px; line-height: 1; }
+.linkish { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+dialog.help { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 0; width: min(780px, calc(100vw - 20px)); max-height: min(88vh, 940px); overscroll-behavior: contain; }
+dialog.help::backdrop { background: rgba(8, 12, 18, .6); }
+.help-head { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; }
+.help-head h2 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; line-height: 1.1; }
+.help-close { font-family: var(--display); font-weight: 600; font-size: 15px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+.help-close:hover { border-color: var(--accent); }
+.help-body { padding: 16px 18px 24px; display: grid; gap: 20px; }
+.help-body section { display: grid; gap: 8px; }
+.help-body h3 { font-family: var(--display); font-weight: 600; font-size: 19px; margin: 0; }
+.help-body ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+.help-body p { margin: 0; }
+.help-body a { color: var(--accent); }
+.help-body dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+.help-body dt { font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .02em; }
+.help-body dd { margin: 0; }
+.help-body .caveat { max-width: none; }
+.help-body .caveat ul { padding-left: 18px; }
+@media (max-width: 520px) { .help-body dl { grid-template-columns: 1fr; gap: 0; } .help-body dd { margin-bottom: 8px; } }
+/* Phones: the control bar scrolls away with the page instead of covering a third of the screen. */
+@media (max-width: 720px) {
+  .bar { position: static; }
+  .bar .wrap { gap: 8px 12px; }
+  #chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; }
+  #chips::-webkit-scrollbar { display: none; }
+  #chips .chip { flex: none; }
+  .ctl:first-child { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tile { padding: 8px 9px; }
+  .tile .k { font-size: 10.5px; letter-spacing: .05em; }
+  .tile .v { font-size: 20px; }
+  .tile .u { font-size: 11px; line-height: 1.3; }
+  #f-tiles { grid-template-columns: 1fr; }
+}
 </style>
 
 <div class="wrap">
   <header class="top">
-    <h1>showdown2000.fun Card Results</h1>
-    <p class="lede">Every card scored from real games: each card's stats pooled across every team that played it. <strong>Value</strong> is runs added per game over an average card, from those results, plus a modeled glove at the position. <strong>Bargain</strong> is how far that beats a typical card at the same points. <strong>Used by</strong> counts the teams that gave it real playing time.</p>
-    <div class="tiles" id="tiles"></div>
-    <section class="findings" aria-labelledby="f-title"><h2 id="f-title">What the games say</h2><ul id="findings"></ul></section>
-    <div class="caveat" role="note">
-      <b>Read with care</b>
-      <p id="caveat"></p>
+    <div class="title-row">
+      <div>
+        <h1>showdown2000.fun Card Results</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+      <button type="button" class="help-btn" id="help-open" aria-haspopup="dialog"><span class="q" aria-hidden="true">?</span>How to read this</button>
     </div>
+    <div class="tiles" id="tiles"></div>
   </header>
 </div>
+
+<dialog class="help" id="help" aria-labelledby="help-title">
+  <div class="help-head"><h2 id="help-title">How to read this</h2><button type="button" class="help-close" id="help-close">Close</button></div>
+  <div class="help-body">
+    <section aria-labelledby="h-card">
+      <h3 id="h-card">Reading a card</h3>
+      <dl>
+        <dt>Value</dt><dd>Runs added per game over an average card, from its real results, plus a modeled glove at the position. For pitchers: runs saved per 9 innings.</dd>
+        <dt>Bargain</dt><dd>How far that value beats a typical card at the same points. Positive means you get more than you pay for.</dd>
+        <dt>Tier</dt><dd>Bargain rank among hitters, starters or relievers: S top 5%, A next 15%, B next 30%, C next 30%, D bottom 20%.</dd>
+        <dt>Used by</dt><dd>How many teams gave the card real playing time, and the games it played for them.</dd>
+        <dt>Own results count</dt><dd>How much the card's own results are trusted. The rest is what cards at its price usually do. More plate appearances and more teams mean more trust. Turn <b>Sample adjustment</b> off to see each card's raw results as played.</dd>
+        <dt>Card picture</dt><dd>Click a player's name to open the card on showdown2000.fun.</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="f-title">
+      <h3 id="f-title">What the games say</h3>
+      <div class="tiles" id="f-tiles"></div>
+      <ul id="findings"></ul>
+    </section>
+    <section class="caveat" role="note" aria-labelledby="h-care">
+      <b id="h-care">Read with care</b>
+      <ul id="caveat"></ul>
+    </section>
+    <section aria-labelledby="h-method">
+      <h3 id="h-method">How the numbers are made</h3>
+      <div id="method" style="display:grid; gap:8px"></div>
+    </section>
+    <section aria-labelledby="h-about">
+      <h3 id="h-about">About</h3>
+      <p id="about"></p>
+    </section>
+  </div>
+</dialog>
 
 <div class="bar">
   <div class="wrap">
@@ -214,12 +298,38 @@ const SORTS = {
 
 let state = { group: "All", sort: "bargain", q: "", min: 500, minTeams: 1, raw: false };
 try { Object.assign(state, JSON.parse(localStorage.getItem("sd2000-results-v2") || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem("sd2000-results-v2", JSON.stringify(state)); } catch (e) {} };
+// The address carries the current view (#pos=C&sort=used...), so a copied link opens the same view.
+const GROUPS = ["All", "C", "1B", "2B", "3B", "SS", "LF/RF", "CF", "DH", "SP", "RP"];
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (GROUPS.includes(h.get("pos"))) state.group = h.get("pos");
+  if (h.has("sort") && Object.hasOwn(SORTS, h.get("sort"))) state.sort = h.get("sort");
+  if (h.has("min") && MIN_PA.includes(+h.get("min"))) state.min = +h.get("min");
+  if (h.has("teams") && [1, 2, 5, 10, 20].includes(+h.get("teams"))) state.minTeams = +h.get("teams");
+  if (h.has("raw")) state.raw = h.get("raw") === "1";
+  if (h.has("q")) state.q = h.get("q").slice(0, 60);
+}
+function writeHash() {
+  const h = new URLSearchParams();
+  if (state.group !== "All") h.set("pos", state.group);
+  if (state.sort !== "bargain") h.set("sort", state.sort);
+  if (state.min !== 500) h.set("min", state.min);
+  if ((state.minTeams || 1) !== 1) h.set("teams", state.minTeams);
+  if (state.raw) h.set("raw", "1");
+  if (state.q) h.set("q", state.q);
+  const str = h.toString().replace(/%2F/g, "/");
+  try { history.replaceState(null, "", str ? "#" + str : location.pathname + location.search); } catch (e) {}
+}
+readHash();
+const save = () => { try { localStorage.setItem("sd2000-results-v2", JSON.stringify(state)); } catch (e) {} writeHash(); };
 const PAGE = 60;
 let shown = PAGE;
 
 const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (x) => Number(x ?? 0).toLocaleString("en-US");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const niceDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : (iso || "recently"); };
 const sign = (x, d = 3) => x == null ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
 const f3 = (x) => x == null ? "–" : x.toFixed(3).replace(/^0/, "");
 const isPitch = () => state.group === "SP" || state.group === "RP";
@@ -275,9 +385,9 @@ function tile(c, idx) {
   const IMG = "https://img.showdown2000.fun/";
   const imgs = (c.img || []);
   const vers = String(c.ver || "").split(", ").filter(Boolean);
-  const nameHtml = imgs.length ? `<a href="${IMG}${encodeURI(imgs[0])}?v=5" target="_blank" rel="noopener" title="Open the card on showdown2000.fun">${esc(c.n)}</a>` : esc(c.n);
+  const nameHtml = imgs.length ? `<a href="${IMG}${encodeURI(imgs[0])}?v=5" target="_blank" rel="noopener noreferrer" title="Open the card on showdown2000.fun">${esc(c.n)}</a>` : esc(c.n);
   const versHtml = vers.length > 1
-    ? `<div class="vers">${vers.length} versions merged (same printed card): ${vers.map((v, i) => imgs[i] ? `<a href="${IMG}${encodeURI(imgs[i])}?v=5" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v)).join(", ")}${c.pr ? ` · ${esc(c.pr)} pts` : ""}</div>`
+    ? `<div class="vers">${vers.length} versions merged (same printed card): ${vers.map((v, i) => imgs[i] ? `<a href="${IMG}${encodeURI(imgs[i])}?v=5" target="_blank" rel="noopener noreferrer">${esc(v)}</a>` : esc(v)).join(", ")}${c.pr ? ` · ${esc(c.pr)} pts` : ""}</div>`
     : "";
   const use = Math.min(1, c.tm / Math.max(1, M.teams_total));
   let attrs, line, split;
@@ -360,7 +470,6 @@ function render() {
   $("grid").innerHTML = list.length ? list.slice(0, shown).map(tile).join("") : `<div class="empty">No ${NAMES[state.group]} match.</div>`;
   $("more").hidden = list.length <= shown;
   $("more").textContent = `Show ${Math.min(PAGE, list.length - shown)} more`;
-  window.__list = list;
   // controls
   $("chips").querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === state.group));
   $("sort").innerHTML = Object.entries(SORTS).filter(([, x]) => !(x.posOnly && (state.group === "All" || isPitch())) && !(x.h && isPitch()) && !(x.p && !isPitch()))
@@ -375,20 +484,40 @@ function render() {
 }
 
 function init() {
-  const rv = M.rv || {}, gm = M.glove_marginal || {}, sa = M.spot_avg || {};
+  const rv = M.rv || {};
   const hit = D.hitters, pit = D.pitchers;
   const pa = hit.reduce((a, c) => a + c.pa, 0);
-  $("tiles").innerHTML = [
-    ["Cards with real playing time", `${hit.length + pit.length}`, `${hit.length} hitters, ${pit.length} pitchers, of ${M.catalog_cards?.toLocaleString()} in the catalog`],
-    ["Teams", `${M.teams_total}`, `${pa.toLocaleString()} plate appearances`],
+  const when = niceDate(M.collected);
+  const tiles = (rows) => rows.map(([k, v, u]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+  $("lede").innerHTML = `Every card scored from real games, with its stats pooled across every team that played it. An unofficial fan analysis; stats read <strong>${esc(when)}</strong>.`;
+  $("tiles").innerHTML = tiles([
+    ["Cards played", num(hit.length + pit.length), `${num(hit.length)} hitters, ${num(pit.length)} pitchers`],
+    ["Teams", num(M.teams_total), `${(pa / 1e6).toFixed(2)}M plate appearances`],
     ["League scoring", `${M.league_runs_per_9}`, "runs per 9 innings"],
-    ["A steal is worth", `${sign(rv.SB, 2)}`, `caught stealing ${sign(rv.CS, 2)} runs`],
+  ]);
+  $("f-tiles").innerHTML = tiles([
+    ["A steal is worth", `${sign(rv.SB, 2)}`, `runs; caught stealing ${sign(rv.CS, 2)}`],
     ["A +5 catcher costs", `${sign((M.arm_table || {})["5"] ?? 0, 2)}`, `runs / game vs the league's catchers; +12 gains ${sign((M.arm_table || {})["12"] ?? 0, 2)}, +14 ${sign((M.arm_table || {})["14"] ?? 0, 2)}`],
     ["A +0 shortstop costs", `${sign(((M.glove_tables || {}).SS || {})["0"] ?? 0, 2)}`, `runs / game vs an average one; +0 in center ${sign(((M.glove_tables || {}).CF || {})["0"] ?? 0, 2)}`],
-  ].map(([k, v, u]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+  ]);
   $("findings").innerHTML = (M.findings || []).map((f) => `<li>${esc(f)}</li>`).join("");
-  $("caveat").textContent = `Stats come from showdown2000.fun's Leaders tables, read ${M.collected || "recently"}, pooled across every team that played each card${M.clean ? `; ${M.flagged_note || "flagged teams are left out"}` : ""}. Only teams with at least ${M.min_ab ?? 40} at-bats (hitters) or ${M.min_ip ?? 10} innings (pitchers) with a card count. Each card is pulled toward what cards at its price usually do, and keeps more of its own results the more plate appearances and teams it has: one team's situation moves a card's numbers about twice as much as real differences between cards. Each card shows how much its own results count. The glove part is modeled, since the Leaders tables have no fielding stats. Infield and outfield gloves are priced by what they do to the team total that double plays and throws on the bases are rolled against (the model's double-play rate is matched to the real one). Catcher arms are priced from every real steal attempt, assuming runners only go when the steal pays. Versions of a card that print the same numbers are merged; click a name to open the card. Pitching value uses hits, walks, strikeouts and home runs allowed.`;
-  $("foot").innerHTML = `<p>Run values come from the exact game engine, solved for a league built from these games' totals with showdown2000.fun's rules (steals, extra bases, +5 going home and with two outs, stealing 3rd 5 harder). One result is worth: single ${sign(rv["1B"], 2)}, double ${sign(rv["2B"], 2)}, homer ${sign(rv.HR, 2)}, walk ${sign(rv.BB, 2)}, out ${sign(rv.OUT, 2)}, double play ${sign(rv.DP, 2)} extra.</p><p>Bargain = value minus the straight-line fit of value on points within hitters, starters or relievers, weighted by sample size. Tiers: S top 5%, A next 15%, B next 30%, C next 30%, D bottom 20%.</p>`;
+  $("caveat").innerHTML = [
+    `Stats come from showdown2000.fun's Leaders tables, read ${when}, pooled across every team that played each card${M.clean ? `; ${M.flagged_note || "flagged teams are left out"}` : ""}. Of ${num(M.catalog_cards)} cards in the catalog, ${num(hit.length + pit.length)} have real playing time.`,
+    `Only teams with at least ${M.min_ab ?? 40} at-bats (hitters) or ${M.min_ip ?? 10} innings (pitchers) with a card count.`,
+    `Each card is pulled toward what cards at its price usually do, and keeps more of its own results the more plate appearances and teams it has: one team's situation moves a card's numbers about twice as much as real differences between cards.`,
+    `The glove part is modeled, since the Leaders tables have no fielding stats. Infield and outfield gloves are priced by what they do to the team total that double plays and throws on the bases are rolled against (the model's double-play rate is matched to the real one). Catcher arms are priced from every real steal attempt, assuming runners only go when the steal pays.`,
+    `Versions of a card that print the same numbers are merged.`,
+    `Pitching value uses hits, walks, strikeouts and home runs allowed.`,
+    `There are no win rates: the Leaders tables have player stats, not game outcomes by card.`,
+  ].map((t) => `<li>${esc(t)}</li>`).join("");
+  $("method").innerHTML = `<p>Run values come from the exact game engine, solved for a league built from these games' totals with showdown2000.fun's rules (steals, extra bases, +5 going home and with two outs, stealing 3rd 5 harder). One result is worth: single ${sign(rv["1B"], 2)}, double ${sign(rv["2B"], 2)}, homer ${sign(rv.HR, 2)}, walk ${sign(rv.BB, 2)}, out ${sign(rv.OUT, 2)}, double play ${sign(rv.DP, 2)} extra.</p><p>Bargain = value minus the straight-line fit of value on points within hitters, starters or relievers, weighted by sample size.</p>`;
+  $("about").innerHTML = `A fan project, not affiliated with or endorsed by showdown2000.fun. Card names, numbers and pictures belong to the game. Spotted something wrong? Corrections are welcome on <a href="https://github.com/peterselj/showdown2000analysis" target="_blank" rel="noopener noreferrer">GitHub</a>, where the method is linked.`;
+  $("foot").innerHTML = `<p>Unofficial fan analysis of showdown2000.fun. Stats read ${esc(when)}. <button type="button" class="linkish" id="help-open-2">How to read this</button></p>`;
+  const help = $("help");
+  const openHelp = () => { if (help.showModal) help.showModal(); else help.setAttribute("open", ""); help.scrollTop = 0; };
+  $("help-open").onclick = $("help-open-2").onclick = openHelp;
+  $("help-close").onclick = () => help.close();
+  help.onclick = (e) => { if (e.target === help) help.close(); };   // a click on the dimmed backdrop closes it
   $("chips").innerHTML = HITTER_CHIPS.map((g) => `<button class="chip" data-g="${g}">${g === "All" ? "All hitters" : g}</button>`).join("")
     + ["SP", "RP"].map((g, i) => `<button class="chip${i === 0 ? " sep" : ""}" data-g="${g}">${g}</button>`).join("");
   $("tier-legend").innerHTML = '<span class="lbl">Bargain tier</span>' + TIERS.map(([t], i) => `<span><i class="sw" style="background:var(--t-${t})"></i>${t} ${["top 5%", "next 15%", "middle 30%", "next 30%", "bottom 20%"][i]}</span>`).join("");
