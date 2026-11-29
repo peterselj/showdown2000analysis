@@ -1,4 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="showdown2000.fun cards valued from real games: usage, pooled stats, runs added per game, and bargains vs points.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="showdown2000.fun Card Results">
+<meta property="og:description" content="__OG_DESC__">
+<meta property="og:url" content="https://peterselj.github.io/showdown2000analysis/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0e131a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23142031'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial Narrow,Arial,sans-serif' font-weight='700' font-size='17' fill='%23fff'%3E20%3C/text%3E%3C/svg%3E">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>showdown2000.fun Card Results</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,41 +150,181 @@ footer p { margin: 0; }
 .tile .k { font-family: var(--display); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .tile .v { font-family: var(--display); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tile .u { font-size: 12px; color: var(--muted); }
+/* Header: title + help button, then three headline numbers. Everything explanatory lives in the help dialog. */
+header.top { padding-block: 22px 16px; }
+.title-row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; justify-content: space-between; }
+.title-row > div { display: grid; gap: 8px; min-width: 0; flex: 1 1 320px; }
+.help-btn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .03em; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px 6px 7px; cursor: pointer; white-space: nowrap; }
+.help-btn:hover { border-color: var(--accent); }
+.help-btn .q { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--surface); font-weight: 700; font-size: 16px; line-height: 1; }
+.linkish { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+dialog.help { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 0; width: min(780px, calc(100vw - 20px)); max-height: min(88vh, 940px); overscroll-behavior: contain; }
+dialog.help::backdrop { background: rgba(8, 12, 18, .6); }
+.help-head { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; }
+.help-head h2 { font-family: var(--display); font-weight: 700; font-size: 24px; margin: 0; line-height: 1.1; }
+.help-close { font-family: var(--display); font-weight: 600; font-size: 15px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+.help-close:hover { border-color: var(--accent); }
+.help-body { padding: 16px 18px 24px; display: grid; gap: 20px; }
+.help-body section { display: grid; gap: 8px; }
+.help-body h3 { font-family: var(--display); font-weight: 600; font-size: 19px; margin: 0; }
+.help-body ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+.help-body p { margin: 0; }
+.help-body a { color: var(--accent); }
+.help-body dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+.help-body dt { font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .02em; }
+.help-body dd { margin: 0; }
+.help-body .caveat { max-width: none; }
+.help-body .caveat ul { padding-left: 18px; }
+@media (max-width: 520px) { .help-body dl { grid-template-columns: 1fr; gap: 0; } .help-body dd { margin-bottom: 8px; } }
+/* Phones: the control bar scrolls away with the page instead of covering a third of the screen. */
+@media (max-width: 720px) {
+  #chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; }
+  #chips::-webkit-scrollbar { display: none; }
+  #chips .chip { flex: none; }
+  .ctl:first-child { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tile { padding: 8px 9px; }
+  .tile .k { font-size: 10.5px; letter-spacing: .05em; }
+  .tile .v { font-size: 20px; }
+  .tile .u { font-size: 11px; line-height: 1.3; }
+  #f-tiles { grid-template-columns: 1fr; }
+}
+/* Charts: every dot names its card on hover or tap; a double-click or double-tap opens its full stats. */
+.scatter { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.scatter .lab, .scatter .ring { pointer-events: none; }
+.scatter .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.scatter .ref { stroke: var(--muted); stroke-width: 1; opacity: .6; }
+.scatter .empty-t { font-family: var(--body); font-size: 13px; }
+/* Chart carousel: one chart at a time, arrows on both sides, a tab per chart underneath. */
+.chart-panel { display: grid; gap: 8px; }
+.chart-panel .panel-head { display: grid; gap: 2px; }
+.chart-panel .panel-head p { min-height: 2.9em; max-width: 110ch; }
+.ch-stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
+.ch-stage .scatter { margin-top: 0; }
+.nav-btn { width: 40px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 10px; font-family: var(--display); font-size: 32px; line-height: 1; cursor: pointer; padding: 0; }
+.nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ch-tabs { gap: 6px; }
+.ch-tabs .chip { font-size: 14.5px; }
+.ch-hint { margin: 0; color: var(--muted); font-size: 12.5px; }
+.scatter .med, .scatter .med-o { pointer-events: none; stroke-linecap: round; }
+.scatter .med { stroke: var(--ink); stroke-width: 3; }
+.scatter .med-o { stroke: var(--surface); stroke-width: 6; }
+.ctl-row { display: contents; }
+@media (max-width: 720px) {
+  .chart-panel .panel-head p { min-height: 4.3em; }
+  /* Phones: the chart takes the full width; the arrows sit either side of the tab row. */
+  .chart-panel { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "head head head" "svg svg svg" "prev tabs next" "legend legend legend" "hint hint hint"; padding-inline: 10px; }
+  .chart-panel .panel-head { grid-area: head; padding-inline: 4px; }
+  .ch-stage { display: contents; }
+  .chart-panel .scatter { grid-area: svg; }
+  #ch-prev { grid-area: prev; } #ch-next { grid-area: next; }
+  .chart-panel .ch-tabs { grid-area: tabs; margin-inline: 0; }
+  .chart-panel .legend { grid-area: legend; padding-inline: 4px; }
+  .chart-panel .ch-hint { grid-area: hint; padding-inline: 4px; }
+  .nav-btn { width: 34px; height: 34px; align-self: center; font-size: 26px; border-radius: 8px; }
+  .scatter.narrow text { font-size: 13px; }
+  .scatter.narrow .lab { font-size: 13.5px; }
+  .scatter.narrow .axis-title { font-size: 14px; }
+  .ch-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; }
+  .ch-tabs::-webkit-scrollbar { display: none; }
+  .ch-tabs .chip { flex: none; }
+  /* Phones: the bar stays pinned but is two short rows: position chips, then every other control in one sideways-scrolling row. */
+  .bar .wrap { padding-block: 8px; gap: 6px; }
+  .ctl-row { display: flex; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; gap: 14px; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; }
+  .ctl-row::-webkit-scrollbar { display: none; }
+  .ctl-row .ctl, .ctl-row .ctl.search { flex: none; flex-wrap: nowrap; }
+  .ctl-row input[type=search] { width: 150px; }
+}
+.dot-tip { position: fixed; z-index: 20; left: 0; top: 0; max-width: min(290px, calc(100vw - 16px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; box-shadow: 0 6px 22px rgba(8, 12, 18, .22); pointer-events: none; display: grid; gap: 3px; font-size: 13px; }
+.dot-tip.pinned { pointer-events: auto; }
+.dot-tip .t-nm { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 18px; line-height: 1.1; }
+.dot-tip .t-nm i { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-style: normal; font-size: 14px; color: var(--surface); }
+.dot-tip .t-meta, .dot-tip .t-hint { color: var(--muted); font-size: 12.5px; }
+.dot-tip .t-line { font-family: var(--mono); font-size: 11.5px; }
+.dot-tip .t-btn { justify-self: start; margin-top: 3px; font-family: var(--display); font-weight: 600; font-size: 15px; background: var(--accent); color: var(--surface); border: 0; border-radius: 7px; padding: 4px 12px; cursor: pointer; }
+dialog.card-dlg { width: min(440px, calc(100vw - 20px)); }
+.card-dlg .help-body { gap: 10px; padding: 14px; }
+.card-dlg .card { border: 0; padding: 0; }
+.card-dlg .rank { color: var(--muted); font-size: 13px; margin: 0; }
+.card-dlg .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 
 <div class="wrap">
   <header class="top">
-    <h1>showdown2000.fun Card Results</h1>
-    <p class="lede">Every card scored from real games: each card's stats pooled across every team that played it. <strong>Value</strong> is runs added per game over an average card, from those results, plus a modeled glove at the position. <strong>Bargain</strong> is how far that beats a typical card at the same points. <strong>Used by</strong> counts the teams that gave it real playing time.</p>
-    <div class="tiles" id="tiles"></div>
-    <section class="findings" aria-labelledby="f-title"><h2 id="f-title">What the games say</h2><ul id="findings"></ul></section>
-    <div class="caveat" role="note">
-      <b>Read with care</b>
-      <p id="caveat"></p>
+    <div class="title-row">
+      <div>
+        <h1>showdown2000.fun Card Results</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+      <button type="button" class="help-btn" id="help-open" aria-haspopup="dialog"><span class="q" aria-hidden="true">?</span>How to read this</button>
     </div>
   </header>
 </div>
 
+<dialog class="help" id="help" aria-labelledby="help-title">
+  <div class="help-head"><h2 id="help-title">How to read this</h2><button type="button" class="help-close" id="help-close">Close</button></div>
+  <div class="help-body">
+    <section aria-labelledby="h-card">
+      <h3 id="h-card">Reading a card</h3>
+      <dl>
+        <dt>Value</dt><dd>Runs added per game over an average card, from its real results, plus a modeled glove at the position. For pitchers: runs saved per 9 innings.</dd>
+        <dt>Bargain</dt><dd>How far that value beats a typical card at the same points. Positive means you get more than you pay for; negative means you pay for more than you get. With a position picked, it uses the glove at that position.</dd>
+        <dt>Tier</dt><dd>Bargain rank among hitters, starters or relievers, or among the position you picked (the glove counts, so a card can rank higher at one position than another): S top 5%, A next 15%, B next 30%, C next 30%, D bottom 20%.</dd>
+        <dt>Used by</dt><dd>How many teams gave the card real playing time, and the games it played for them.</dd>
+        <dt>Own results count</dt><dd>How much the card's own results are trusted. The rest is what cards at its price usually do. More plate appearances and more teams mean more trust. Turn <b>Sample adjustment</b> off to see each card's raw results as played.</dd>
+        <dt>Card picture</dt><dd>Click a player's name to open the card on showdown2000.fun.</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="f-title">
+      <h3 id="f-title">What the games say</h3>
+      <div class="tiles" id="f-tiles"></div>
+      <ul id="findings"></ul>
+    </section>
+    <section class="caveat" role="note" aria-labelledby="h-care">
+      <b id="h-care">Read with care</b>
+      <ul id="caveat"></ul>
+    </section>
+    <section aria-labelledby="h-method">
+      <h3 id="h-method">How the numbers are made</h3>
+      <div id="method" style="display:grid; gap:8px"></div>
+    </section>
+    <section aria-labelledby="h-about">
+      <h3 id="h-about">About</h3>
+      <p id="about"></p>
+    </section>
+  </div>
+</dialog>
+
 <div class="bar">
   <div class="wrap">
     <div class="ctl"><span class="lbl">Position</span><div class="chips" id="chips" role="group" aria-label="Position"></div></div>
+    <div class="ctl-row">
+    <div class="ctl search"><label for="q" class="lbl">Find</label><input id="q" type="search" placeholder="Player name" autocomplete="off"></div>
     <div class="ctl"><label for="sort">Sort</label><select id="sort"></select></div>
     <div class="ctl"><label for="minpa" class="lbl" id="minlbl">Min PA</label><select id="minpa"></select></div>
     <div class="ctl"><label class="lbl" for="adjust">Sample adjustment</label><button type="button" class="chip" id="adjust" aria-pressed="true" title="On: each card is pulled toward what cards at its price do, trusting its own results by plate appearances and teams. Off: each card's raw results as played.">On</button></div>
     <div class="ctl"><label for="minteams" class="lbl">Min teams</label><select id="minteams"><option value="1">Any</option><option value="2">2</option><option value="5">5</option><option value="10">10</option><option value="20">20</option></select></div>
-    <div class="ctl search"><label for="q" class="lbl">Find</label><input id="q" type="search" placeholder="Player name" autocomplete="off"></div>
+    </div>
   </div>
 </div>
 
 <div class="wrap">
   <main>
-    <section class="panel" aria-labelledby="sc-title">
+    <div class="tiles" id="tiles"></div>
+
+    <section class="panel chart-panel" aria-roledescription="carousel" aria-label="Charts">
       <div class="panel-head">
-        <h2 id="sc-title">Points vs value in real games</h2>
+        <h2 id="sc-title"></h2>
         <p id="sc-note"></p>
       </div>
-      <svg class="scatter" id="scatter" viewBox="0 0 900 300" role="img" aria-label="Scatter of card points against value from game results"></svg>
+      <div class="ch-stage">
+        <button type="button" class="nav-btn" id="ch-prev" aria-label="Previous chart">&#8249;</button>
+        <svg class="scatter" id="scatter" viewBox="0 0 900 320" role="img" aria-labelledby="sc-title sc-note"></svg>
+        <button type="button" class="nav-btn" id="ch-next" aria-label="Next chart">&#8250;</button>
+      </div>
+      <div class="chips ch-tabs" id="ch-tabs" role="tablist" aria-label="Charts"></div>
       <div class="legend" id="tier-legend"></div>
+      <p class="ch-hint" id="ch-hint"></p>
     </section>
 
     <section aria-labelledby="g-title" style="display:grid; gap:12px">
@@ -180,6 +335,12 @@ footer p { margin: 0; }
   </main>
   <footer id="foot"></footer>
 </div>
+
+<div class="dot-tip" id="dot-tip" role="tooltip" hidden></div>
+<dialog class="help card-dlg" id="card-dlg" aria-labelledby="cd-title">
+  <div class="help-head"><h2 id="cd-title">Card stats</h2><button type="button" class="help-close" id="cd-close">Close</button></div>
+  <div class="help-body" id="cd-body"></div>
+</dialog>
 
 <script>
 const D = __DATA__;
@@ -208,12 +369,40 @@ const SORTS = {
 
 let state = { group: "All", sort: "bargain", q: "", min: 500, minTeams: 1, raw: false };
 try { Object.assign(state, JSON.parse(localStorage.getItem("sd2000-results-v2") || "{}")); } catch (e) {}
-const save = () => { try { localStorage.setItem("sd2000-results-v2", JSON.stringify(state)); } catch (e) {} };
+// The address carries the current view (#pos=C&sort=used...), so a copied link opens the same view.
+const GROUPS = ["All", "C", "1B", "2B", "3B", "SS", "LF/RF", "CF", "DH", "SP", "RP"];
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (GROUPS.includes(h.get("pos"))) state.group = h.get("pos");
+  if (h.has("sort") && Object.hasOwn(SORTS, h.get("sort"))) state.sort = h.get("sort");
+  if (h.has("min") && MIN_PA.includes(+h.get("min"))) state.min = +h.get("min");
+  if (h.has("teams") && [1, 2, 5, 10, 20].includes(+h.get("teams"))) state.minTeams = +h.get("teams");
+  if (h.has("raw")) state.raw = h.get("raw") === "1";
+  if (h.has("chart")) state.chart = h.get("chart").slice(0, 20);
+  if (h.has("q")) state.q = h.get("q").slice(0, 60);
+}
+function writeHash() {
+  const h = new URLSearchParams();
+  if (state.group !== "All") h.set("pos", state.group);
+  if (state.sort !== "bargain") h.set("sort", state.sort);
+  if (state.min !== 500) h.set("min", state.min);
+  if ((state.minTeams || 1) !== 1) h.set("teams", state.minTeams);
+  if (state.raw) h.set("raw", "1");
+  if (state.chart && state.chart !== "value") h.set("chart", state.chart);
+  if (state.q) h.set("q", state.q);
+  const str = h.toString().replace(/%2F/g, "/");
+  try { history.replaceState(null, "", str ? "#" + str : location.pathname + location.search); } catch (e) {}
+}
+readHash();
+const save = () => { try { localStorage.setItem("sd2000-results-v2", JSON.stringify(state)); } catch (e) {} writeHash(); };
 const PAGE = 60;
 let shown = PAGE;
 
 const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (x) => Number(x ?? 0).toLocaleString("en-US");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const niceDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : (iso || "recently"); };
 const sign = (x, d = 3) => x == null ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
 const f3 = (x) => x == null ? "–" : x.toFixed(3).replace(/^0/, "");
 const isPitch = () => state.group === "SP" || state.group === "RP";
@@ -255,9 +444,12 @@ function members() {
       c.v_ = bat + c.glv;
     } else { c.glv = null; c.v_ = state.raw ? (c.vraw ?? c.v) : c.v; }
     c.s_ = c.v_ - (fit.intercept + fit.slope * c.p);
-    c.tier = state.raw ? c.tierRaw : c.tierAdj;
-    c.rank = state.raw ? c.rankRaw : c.rankAdj;
   }
+  // Tier and rank follow the bargain shown in this view. At a position filter that bargain uses the
+  // glove at that position, so a CF+3 / LF/RF+0 card can be an A in center but a D in the corners.
+  [...list].sort((a, b) => b.s_ - a.s_).forEach((c, i, arr) => {
+    c.tier = TIERS.find(([, cut]) => i / arr.length < cut)[0]; c.rank = i + 1; c.of = arr.length;
+  });
   return list.filter((c) => c[minKey] >= state.min && c.tm >= (state.minTeams || 1));
 }
 
@@ -269,9 +461,9 @@ function tile(c, idx) {
   const IMG = "https://img.showdown2000.fun/";
   const imgs = (c.img || []);
   const vers = String(c.ver || "").split(", ").filter(Boolean);
-  const nameHtml = imgs.length ? `<a href="${IMG}${encodeURI(imgs[0])}?v=5" target="_blank" rel="noopener" title="Open the card on showdown2000.fun">${esc(c.n)}</a>` : esc(c.n);
+  const nameHtml = imgs.length ? `<a href="${IMG}${encodeURI(imgs[0])}?v=5" target="_blank" rel="noopener noreferrer" title="Open the card on showdown2000.fun">${esc(c.n)}</a>` : esc(c.n);
   const versHtml = vers.length > 1
-    ? `<div class="vers">${vers.length} versions merged (same printed card): ${vers.map((v, i) => imgs[i] ? `<a href="${IMG}${encodeURI(imgs[i])}?v=5" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v)).join(", ")}${c.pr ? ` · ${esc(c.pr)} pts` : ""}</div>`
+    ? `<div class="vers">${vers.length} versions merged (same printed card): ${vers.map((v, i) => imgs[i] ? `<a href="${IMG}${encodeURI(imgs[i])}?v=5" target="_blank" rel="noopener noreferrer">${esc(v)}</a>` : esc(v)).join(", ")}${c.pr ? ` · ${esc(c.pr)} pts` : ""}</div>`
     : "";
   const use = Math.min(1, c.tm / Math.max(1, M.teams_total));
   let attrs, line, split;
@@ -304,41 +496,234 @@ function tile(c, idx) {
   </article>`;
 }
 
-function renderScatter(list) {
-  const svg = $("scatter");
-  const W = 900, H = 300, L = 58, R = 16, T = 14, B = 42;
-  if (!list.length) { svg.innerHTML = ""; return; }
-  const xs = list.map((c) => c.p), ys = list.map((c) => c.v_);
-  const q = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Math.floor(p * (s.length - 1))]; };
-  const ylo = Math.min(q(ys, .01), -0.05), yhi = Math.max(q(ys, .99), 0.05);
-  const nice = (lo, hi, n) => { const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n))); const m = [1, 2, 2.5, 5, 10].find((k) => (hi - lo) / (k * step) <= n) * step; return { lo: Math.floor(lo / m) * m, hi: Math.ceil(hi / m) * m, m }; };
-  const xa = nice(Math.min(...xs), Math.max(...xs), 8), ya = nice(ylo, yhi, 5);
-  const X = (v) => L + (v - xa.lo) / (xa.hi - xa.lo) * (W - L - R);
-  const Y = (v) => T + (ya.hi - Math.max(ya.lo, Math.min(ya.hi, v))) / (ya.hi - ya.lo) * (H - T - B);
-  const fits = state.raw ? (D.fit_raw || D.fit) : D.fit;
-  const fit = isPitch() ? fits[state.group] : fits.hitters;
+// One scatter drawer for every chart. Each dot carries data-i, its index in the current filtered
+// list (`current`), so the tooltip, the cross-chart highlight ring and the stats dialog all find
+// the same card whichever chart was touched.
+let current = [];
+const quant = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Math.floor(p * (s.length - 1))]; };
+const niceAxis = (lo, hi, n) => {
+  if (!(hi > lo)) { const pad = Math.abs(lo) * .1 || 1; lo -= pad; hi += pad; }
+  const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n)));
+  const m = [1, 2, 2.5, 5, 10].find((k) => (hi - lo) / (k * step) <= n) * step;
+  return { lo: Math.floor(lo / m) * m, hi: Math.ceil(hi / m) * m, m };
+};
+const jit = (i) => ((Math.imul(i + 1, 2654435761) >>> 0) % 1000) / 1000 - .5;   // steady jitter per dot
+const LOG_TICKS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000];
+
+function drawChart(svg, list, o) {
+  const W = o.W || 450, H = o.H || 300, L = 56, R = 14, T = 14, B = 42;
+  const pts = [];
+  list.forEach((c, i) => { const x = o.x(c), y = o.y(c); if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ c, i, x, y }); });
+  if (!pts.length) { svg.innerHTML = `<text class="empty-t" x="${W / 2}" y="${H / 2}" text-anchor="middle">No cards to plot with these filters</text>`; return; }
+  const tx = o.logX ? Math.log10 : (v) => v;
+  const xs = pts.map((p) => tx(p.x)), ys = pts.map((p) => p.y);
+  let ylo = o.clipY === false ? Math.min(...ys) : quant(ys, .01), yhi = o.clipY === false ? Math.max(...ys) : quant(ys, .99);
+  if (o.refY != null) { ylo = Math.min(ylo, o.refY - (o.pad ?? 0)); yhi = Math.max(yhi, o.refY + (o.pad ?? 0)); }
+  const xlo = o.clipX ? quant(xs, .01) : Math.min(...xs), xhi = o.clipX ? quant(xs, .99) : Math.max(...xs);
+  const ya = niceAxis(ylo, yhi, o.yTicks || 5);
+  const xa = o.logX ? { lo: Math.floor(xlo * 10) / 10 - .05, hi: Math.ceil(xhi * 10) / 10 + .05 } : niceAxis(xlo - (o.jx || 0) / 2, xhi + (o.jx || 0) / 2, o.xTicks || 6);
+  const clamp = (v, a) => Math.max(a.lo, Math.min(a.hi, v));
+  const X = (v) => L + (clamp(tx(v), xa) - xa.lo) / (xa.hi - xa.lo) * (W - L - R);
+  const Xt = (t) => L + (t - xa.lo) / (xa.hi - xa.lo) * (W - L - R);
+  const Y = (v) => T + (ya.hi - clamp(v, ya)) / (ya.hi - ya.lo) * (H - T - B);
+  const fx = o.fmtX || ((v) => Math.round(v)), fy = o.fmtY || ((v) => +v.toFixed(3));
   let g = "";
-  for (let v = ya.lo; v <= ya.hi + 1e-9; v += ya.m) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(3)}</text>`;
-  for (let v = xa.lo; v <= xa.hi + 1e-9; v += xa.m) g += `<text x="${X(v)}" y="${H - B + 16}" text-anchor="middle">${Math.round(v)}</text>`;
-  g += `<text class="axis-title" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Points</text>`;
-  g += `<text class="axis-title" transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">Value (${unit()})</text>`;
-  g += `<line class="fit" x1="${X(xa.lo)}" y1="${Y(fit.intercept + fit.slope * xa.lo)}" x2="${X(xa.hi)}" y2="${Y(fit.intercept + fit.slope * xa.hi)}"/>`;
-  const maxTm = Math.max(...list.map((c) => c.tm));
-  list.forEach((c, i) => {
-    const r = 2.5 + 5 * Math.sqrt(c.tm / maxTm);
-    g += `<circle cx="${X(c.p).toFixed(1)}" cy="${Y(c.v_).toFixed(1)}" r="${r.toFixed(1)}" fill="var(--t-${c.tier})" fill-opacity=".8" data-i="${i}"><title>${esc(c.n)} ${c.y}: ${c.p} pts, value ${sign(c.v_)}, used by ${c.tm} teams</title></circle>`;
-  });
-  const byS = [...list].sort((a, b) => b.s_ - a.s_);
-  const picks = [...byS.slice(0, 3), ...byS.slice(-2)];
+  for (let v = ya.lo; v <= ya.hi + 1e-9; v += ya.m) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${fy(v)}</text>`;
+  if (o.logX) { for (const v of LOG_TICKS) { const t = Math.log10(v); if (t >= xa.lo && t <= xa.hi) g += `<text x="${Xt(t)}" y="${H - B + 16}" text-anchor="middle">${v}</text>`; } }
+  else for (let v = xa.lo; v <= xa.hi + 1e-9; v += xa.m) g += `<text x="${Xt(v)}" y="${H - B + 16}" text-anchor="middle">${fx(v)}</text>`;
+  g += `<text class="axis-title" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${esc(o.xLabel)}</text>`;
+  g += `<text class="axis-title" transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${esc(o.yLabel)}</text>`;
+  if (o.refY != null && !o.noRef) g += `<line class="ref" x1="${L}" x2="${W - R}" y1="${Y(o.refY)}" y2="${Y(o.refY)}"/>`;
+  if (o.fit) g += `<line class="fit" x1="${Xt(xa.lo)}" y1="${Y(o.fit(xa.lo))}" x2="${Xt(xa.hi)}" y2="${Y(o.fit(xa.hi))}"/>`;
+  const maxTm = Math.max(...pts.map((p) => p.c.tm));
+  const pos = new Map();
+  // Bigger dots first, so small ones stay on top where they can still be reached.
+  for (const p of [...pts].sort((a, b) => b.c.tm - a.c.tm)) {
+    const r = (W >= 700 ? 2.5 : 2.2) + (W >= 700 ? 5 : 4.2) * Math.sqrt(p.c.tm / maxTm);
+    const cx = X(p.x + (o.jx ? jit(p.i) * o.jx : 0)), cy = Y(p.y + (o.jy ? jit(p.i + 7) * o.jy : 0));
+    pos.set(p.c, { cx, cy });
+    g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--t-${p.c.tier})" fill-opacity=".8" data-i="${p.i}"/>`;
+  }
+  // Typical card per column (median), for charts where x is a card number like On-Base or Control.
+  if (o.medians) {
+    const cols = new Map();
+    for (const p of pts) { const k = Math.round(p.x); if (!cols.has(k)) cols.set(k, []); cols.get(k).push(p.y); }
+    for (const [k, ys] of cols) if (ys.length >= 3) {
+      const yy = Y(quant(ys, .5)), xx = X(k), w = Math.min(26, (W - L - R) / (xa.hi - xa.lo) * .32);
+      g += `<line class="med-o" x1="${xx - w}" x2="${xx + w}" y1="${yy}" y2="${yy}"/><line class="med" x1="${xx - w}" x2="${xx + w}" y1="${yy}" y2="${yy}"/>`;
+    }
+  }
   const used = [];
-  for (const c of new Set(picks)) {
-    let x = X(c.p) + 8, y = Y(c.v_) - 6; const anchor = x > W - 170 ? "end" : "start"; if (anchor === "end") x = X(c.p) - 8;
-    while (used.some((u) => Math.abs(u.y - y) < 14 && Math.abs(u.x - x) < 140)) y += 14;
+  for (const c of new Set((o.labels ? o.labels(pts.map((p) => p.c)) : []).filter((c) => pos.has(c)))) {
+    const { cx, cy } = pos.get(c);
+    let x = cx + 8, y = cy - 6; const anchor = x > W - 160 ? "end" : "start"; if (anchor === "end") x = cx - 8;
+    while (used.some((u) => Math.abs(u.y - y) < 14 && Math.abs(u.x - x) < 130)) y += 14;
     used.push({ x, y });
     g += `<text class="lab" x="${x}" y="${y}" text-anchor="${anchor}">${esc(c.n)} ${String(c.y).slice(2)}</text>`;
   }
   svg.innerHTML = g;
-  $("sc-note").textContent = `Dot size = how many teams use it. Dashed line = what a typical card at that price produced. Above it is a bargain.`;
+}
+
+const topBy = (key, n, filt) => (list) => [...list].filter(filt || (() => true)).sort((a, b) => key(b) - key(a)).slice(0, n);
+const gemPicks = (list) => { const med = quant(list.map((c) => c.tm), .5); return topBy((c) => c.s_, 3, (c) => c.tm <= med)(list); };
+const sign2 = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(+v.toFixed(3));
+// The chart carousel. Slide 1 is always points vs value; the arrows and tabs step through the rest.
+// Every chart uses the same filtered cards as the list, and the set switches between hitters and pitchers.
+const MAIN_CHART = () => {
+  const fits = state.raw ? (D.fit_raw || D.fit) : D.fit;
+  const fit = isPitch() ? fits[state.group] : fits.hitters;
+  return { id: "value", tab: "Points vs value", title: "Points vs value in real games",
+    note: "Dot size = how many teams use it. Dashed line = what a typical card at that price produced. Above it is a bargain.",
+    x: (c) => c.p, y: (c) => c.v_, refY: 0, pad: .05, noRef: true, xTicks: 8, xLabel: "Points", yLabel: `Value (${unit()})`,
+    fit: (p) => fit.intercept + fit.slope * p,
+    labels: (l) => { const byS = [...l].sort((a, b) => b.s_ - a.s_); return [...byS.slice(0, 3), ...byS.slice(-2)]; } };
+};
+const GEMS = { id: "gems", tab: "Hidden gems", title: "Hidden gems vs crowd favorites", note: "Bargain against how many teams use the card. Up and left: real bargains few teams have found. Below the line: you pay more than you get.",
+  x: (c) => c.tm, y: (c) => c.s_, logX: true, refY: 0, xLabel: "Teams using it", yLabel: "Bargain", fmtY: sign2, labels: gemPicks };
+const HITTER_CHARTS = [
+  GEMS,
+  { id: "obpslg", tab: "OBP vs SLG", title: "Getting on vs hitting for power", note: "Pooled OBP against SLG from real games. Up and right does both.",
+    x: (c) => c.obp, y: (c) => c.slg, clipX: true, xLabel: "OBP", yLabel: "SLG", fmtX: f3, fmtY: f3, labels: topBy((c) => c.obp + c.slg, 3) },
+  { id: "speed", tab: "Speed vs steals", title: "Speed vs steals", note: "Card Speed against steals per game. Who actually runs?",
+    x: (c) => c.sp ?? NaN, y: (c) => c.sb / c.g, jx: .7, xLabel: "Speed", yLabel: "Steals per game", fmtY: (v) => +v.toFixed(2), labels: topBy((c) => c.sb / c.g, 3) },
+  { id: "ob", tab: "On-Base bargains", title: "Which On-Base numbers are underpriced?", note: "Each column is one On-Base number, with bargain on the side axis. The bar marks the typical card in that column. Above zero: those cards beat their price.",
+    x: (c) => c.ob, y: (c) => c.s_, jx: .6, refY: 0, xTicks: 10, medians: true, xLabel: "On-Base", yLabel: "Bargain", fmtY: sign2, labels: topBy((c) => c.s_, 2) },
+];
+const PITCHER_CHARTS = [
+  GEMS,
+  { id: "kwhip", tab: "K/9 vs WHIP", title: "Strikeouts vs baserunners", note: "Left: fewer runners allowed. Up: more strikeouts.",
+    x: (c) => c.whip ?? NaN, y: (c) => c.k9 ?? NaN, clipX: true, xLabel: "WHIP", yLabel: "K / 9", fmtX: (v) => v.toFixed(2), fmtY: (v) => +v.toFixed(1), labels: topBy((c) => c.v_, 3) },
+  { id: "ctl", tab: "Control bargains", title: "Which Control numbers are underpriced?", note: "Each column is one Control number, with bargain on the side axis. The bar marks the typical card in that column. Above zero: those arms beat their price.",
+    x: (c) => c.ctl, y: (c) => c.s_, jx: .6, refY: 0, medians: true, xLabel: "Control", yLabel: "Bargain", fmtY: sign2, labels: topBy((c) => c.s_, 2) },
+  { id: "era", tab: "ERA vs points", title: "ERA vs points", note: "Do pricier arms really give up fewer runs? Lower is better.",
+    x: (c) => c.p, y: (c) => c.era ?? NaN, xLabel: "Points", yLabel: "ERA", fmtY: (v) => +v.toFixed(1), labels: (list) => topBy((c) => -c.era, 3, (c) => c.era != null)(list) },
+];
+const chartDefs = () => [MAIN_CHART(), ...(isPitch() ? PITCHER_CHARTS : HITTER_CHARTS)];
+const NARROW = matchMedia("(max-width: 640px)");
+
+function renderScatter(list) {
+  current = list;
+  hideTip(true);
+  const defs = chartDefs();
+  let k = defs.findIndex((d) => d.id === state.chart); if (k < 0) k = 0;
+  const d = defs[k];
+  const [W, H] = NARROW.matches ? [400, 360] : [900, 320];
+  const svg = $("scatter");
+  svg.classList.toggle("narrow", NARROW.matches);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  drawChart(svg, list, { ...d, W, H });
+  $("sc-title").textContent = d.title;
+  $("sc-note").textContent = d.note;
+  $("ch-tabs").innerHTML = defs.map((x, j) => `<button type="button" class="chip" role="tab" aria-selected="${j === k}" aria-pressed="${j === k}" data-ch="${x.id}">${esc(x.tab)}</button>`).join("");
+  const tabs = $("ch-tabs"), on = tabs.querySelector("[aria-selected=true]");
+  if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2;
+  $("ch-hint").textContent = TOUCH ? "Tap a dot for its name, tap again for its stats." : "Hover a dot for its name, double-click it for its stats. ← → keys switch charts.";
+}
+function stepChart(dir) {
+  const defs = chartDefs();
+  const k = Math.max(0, defs.findIndex((d) => d.id === state.chart));
+  state.chart = defs[(k + dir + defs.length) % defs.length].id;
+  save(); renderScatter(current);
+}
+function wireCarousel() {
+  $("ch-prev").onclick = () => stepChart(-1);
+  $("ch-next").onclick = () => stepChart(1);
+  $("ch-tabs").onclick = (e) => { const b = e.target.closest("[data-ch]"); if (!b) return; state.chart = b.dataset.ch; save(); renderScatter(current); };
+  document.addEventListener("keydown", (e) => {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest("input, select, textarea, dialog[open]") || document.querySelector("dialog[open]")) return;
+    const r = document.querySelector(".chart-panel").getBoundingClientRect(); if (r.bottom < 60 || r.top > innerHeight - 60) return;   // only while the chart is on screen
+    e.preventDefault(); stepChart(e.key === "ArrowLeft" ? -1 : 1);
+  });
+  NARROW.addEventListener?.("change", () => renderScatter(current));
+}
+
+// ---- Dot tooltip (hover / tap) and the card stats dialog (double-click / double-tap) ----
+const TOUCH = matchMedia("(hover: none)").matches;
+let tipI = -1, pinned = false, lastTap = { i: -1, t: 0 };
+function ringAll(i) {
+  document.querySelectorAll(".scatter .ring").forEach((r) => r.remove());
+  if (i < 0) return;
+  document.querySelectorAll(`.scatter circle[data-i="${i}"]`).forEach((dot) => {
+    const r = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    r.setAttribute("class", "ring"); r.setAttribute("cx", dot.getAttribute("cx")); r.setAttribute("cy", dot.getAttribute("cy"));
+    r.setAttribute("r", +dot.getAttribute("r") + 2.5);
+    dot.ownerSVGElement.appendChild(r);
+  });
+}
+function statLine(c) {
+  return c.grp === "H"
+    ? `OBP ${f3(c.obp)} · SLG ${f3(c.slg)} · ${c.hr} HR · ${c.sb} SB${c.sp != null ? ` · Spd ${c.sp}` : ""}`
+    : `ERA ${c.era?.toFixed(2) ?? "–"} · WHIP ${c.whip?.toFixed(2) ?? "–"} · K/9 ${c.k9?.toFixed(1) ?? "–"}`;
+}
+function showTip(dot, pin) {
+  const i = +dot.dataset.i, c = current[i]; if (!c) return;
+  const tip = $("dot-tip"), pitch = c.grp !== "H", d = pitch ? 2 : 3;
+  tipI = i; pinned = pin;
+  tip.innerHTML = `<div class="t-nm"><i style="background:var(--t-${c.tier})">${c.tier}</i>${esc(c.n)}</div>
+    <div class="t-meta">${esc([c.y, c.t, `${c.p} pts`, pitch ? c.role : c.pos].filter(Boolean).join(" · "))}</div>
+    <div class="t-line">${esc(statLine(c))}</div>
+    <div class="t-line">Value ${sign(c.v_, d)} · Bargain ${sign(c.s_, d)} · ${c.tm} team${c.tm === 1 ? "" : "s"}</div>
+    ${pin ? `<button type="button" class="t-btn" id="tip-open">Full stats</button>` : `<div class="t-hint">Double-click for full stats</div>`}`;
+  tip.classList.toggle("pinned", pin);
+  tip.hidden = false;
+  ringAll(i);
+  const b = dot.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  const cx = b.left + b.width / 2;
+  let left = Math.max(8, Math.min(innerWidth - tw - 8, cx - tw / 2));
+  let topY = b.top - th - 10; if (topY < 8) topY = b.bottom + 10;
+  tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(topY)}px)`;
+  if (pin) $("tip-open").onclick = () => openCard(i);
+}
+function hideTip(force) { if (pinned && !force) return; $("dot-tip").hidden = true; tipI = -1; pinned = false; ringAll(-1); }
+// Nearest dot to a tap, so small dots on a phone don't need a pixel-perfect finger.
+function nearestDot(e, maxPx) {
+  const svg = e.target.closest?.(".scatter"); if (!svg) return null;
+  const m = svg.getScreenCTM(); if (!m) return null;
+  let best = null, bd = maxPx * maxPx;
+  for (const dot of svg.querySelectorAll("circle[data-i]")) {
+    const dx = m.a * +dot.getAttribute("cx") + m.e - e.clientX, dy = m.d * +dot.getAttribute("cy") + m.f - e.clientY;
+    const dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = dot; }
+  }
+  return best;
+}
+function openCard(i) {
+  const c = current[i], dlg = $("card-dlg"); if (!c) return;
+  hideTip(true);
+  $("cd-title").textContent = c.n;
+  $("cd-body").innerHTML = tile(c, "m") + `<p class="rank">Bargain rank ${c.rank} of ${c.of} ${NAMES[state.group]}${c.grp === "H" && state.group !== "All" ? ", with the glove at this position" : ""}.</p><div class="actions"><button type="button" class="btn" id="cd-list">Show in the list</button></div>`;
+  // Wait for the dialog to hand focus back before scrolling, or the focus jump cancels the scroll.
+  $("cd-list").onclick = () => { dlg.close(); setTimeout(() => scrollToCard(i), 30); };
+  if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+  dlg.querySelector(".help-body").scrollTop = 0;
+}
+function scrollToCard(i) {
+  if (i >= shown) { shown = Math.ceil((i + 1) / PAGE) * PAGE; render(); }
+  const el = $("card-" + i); if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600);
+}
+function wireCharts() {
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse" || pinned) return;
+    const dot = e.target.closest?.(".scatter circle[data-i]");
+    if (dot) showTip(dot, false); else if (tipI >= 0 && !e.target.closest?.(".dot-tip")) hideTip();
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".dot-tip")) return;
+    const dot = e.target.closest(".scatter circle[data-i]") || nearestDot(e, TOUCH ? 22 : 6);
+    if (!dot) { hideTip(true); return; }
+    const i = +dot.dataset.i, now = Date.now();
+    if (lastTap.i === i && now - lastTap.t < 450) { lastTap = { i: -1, t: 0 }; openCard(i); return; }   // double-click / double-tap
+    lastTap = { i, t: now };
+    showTip(dot, true);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(true); });
+  addEventListener("scroll", () => { if (tipI >= 0) hideTip(true); }, { passive: true });
+  addEventListener("resize", () => { if (tipI >= 0) hideTip(true); });
+  const dlg = $("card-dlg");
+  $("cd-close").onclick = () => dlg.close();
+  dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
 }
 
 function render() {
@@ -354,7 +739,6 @@ function render() {
   $("grid").innerHTML = list.length ? list.slice(0, shown).map(tile).join("") : `<div class="empty">No ${NAMES[state.group]} match.</div>`;
   $("more").hidden = list.length <= shown;
   $("more").textContent = `Show ${Math.min(PAGE, list.length - shown)} more`;
-  window.__list = list;
   // controls
   $("chips").querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", b.dataset.g === state.group));
   $("sort").innerHTML = Object.entries(SORTS).filter(([, x]) => !(x.posOnly && (state.group === "All" || isPitch())) && !(x.h && isPitch()) && !(x.p && !isPitch()))
@@ -369,20 +753,40 @@ function render() {
 }
 
 function init() {
-  const rv = M.rv || {}, gm = M.glove_marginal || {}, sa = M.spot_avg || {};
+  const rv = M.rv || {};
   const hit = D.hitters, pit = D.pitchers;
   const pa = hit.reduce((a, c) => a + c.pa, 0);
-  $("tiles").innerHTML = [
-    ["Cards with real playing time", `${hit.length + pit.length}`, `${hit.length} hitters, ${pit.length} pitchers, of ${M.catalog_cards?.toLocaleString()} in the catalog`],
-    ["Teams", `${M.teams_total}`, `${pa.toLocaleString()} plate appearances`],
+  const when = niceDate(M.collected);
+  const tiles = (rows) => rows.map(([k, v, u]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+  $("lede").innerHTML = `Every card scored from real games, with its stats pooled across every team that played it. An unofficial fan analysis; stats read <strong>${esc(when)}</strong>.`;
+  $("tiles").innerHTML = tiles([
+    ["Cards played", num(hit.length + pit.length), `${num(hit.length)} hitters, ${num(pit.length)} pitchers`],
+    ["Teams", num(M.teams_total), `${(pa / 1e6).toFixed(2)}M plate appearances`],
     ["League scoring", `${M.league_runs_per_9}`, "runs per 9 innings"],
-    ["A steal is worth", `${sign(rv.SB, 2)}`, `caught stealing ${sign(rv.CS, 2)} runs`],
+  ]);
+  $("f-tiles").innerHTML = tiles([
+    ["A steal is worth", `${sign(rv.SB, 2)}`, `runs; caught stealing ${sign(rv.CS, 2)}`],
     ["A +5 catcher costs", `${sign((M.arm_table || {})["5"] ?? 0, 2)}`, `runs / game vs the league's catchers; +12 gains ${sign((M.arm_table || {})["12"] ?? 0, 2)}, +14 ${sign((M.arm_table || {})["14"] ?? 0, 2)}`],
     ["A +0 shortstop costs", `${sign(((M.glove_tables || {}).SS || {})["0"] ?? 0, 2)}`, `runs / game vs an average one; +0 in center ${sign(((M.glove_tables || {}).CF || {})["0"] ?? 0, 2)}`],
-  ].map(([k, v, u]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u}</div></div>`).join("");
+  ]);
   $("findings").innerHTML = (M.findings || []).map((f) => `<li>${esc(f)}</li>`).join("");
-  $("caveat").textContent = `Stats come from showdown2000.fun's Leaders tables, read ${M.collected || "recently"}, pooled across every team that played each card${M.clean ? `; ${M.flagged_note || "flagged teams are left out"}` : ""}. Only teams with at least ${M.min_ab ?? 40} at-bats (hitters) or ${M.min_ip ?? 10} innings (pitchers) with a card count. Each card is pulled toward what cards at its price usually do, and keeps more of its own results the more plate appearances and teams it has: one team's situation moves a card's numbers about twice as much as real differences between cards. Each card shows how much its own results count. The glove part is modeled, since the Leaders tables have no fielding stats. Infield and outfield gloves are priced by what they do to the team total that double plays and throws on the bases are rolled against (the model's double-play rate is matched to the real one). Catcher arms are priced from every real steal attempt, assuming runners only go when the steal pays. Versions of a card that print the same numbers are merged; click a name to open the card. Pitching value uses hits, walks, strikeouts and home runs allowed.`;
-  $("foot").innerHTML = `<p>Run values come from the exact game engine, solved for a league built from these games' totals with showdown2000.fun's rules (steals, extra bases, +5 going home and with two outs, stealing 3rd 5 harder). One result is worth: single ${sign(rv["1B"], 2)}, double ${sign(rv["2B"], 2)}, homer ${sign(rv.HR, 2)}, walk ${sign(rv.BB, 2)}, out ${sign(rv.OUT, 2)}, double play ${sign(rv.DP, 2)} extra.</p><p>Bargain = value minus the straight-line fit of value on points within hitters, starters or relievers, weighted by sample size. Tiers: S top 5%, A next 15%, B next 30%, C next 30%, D bottom 20%.</p>`;
+  $("caveat").innerHTML = [
+    `Stats come from showdown2000.fun's Leaders tables, read ${when}, pooled across every team that played each card${M.clean ? `; ${M.flagged_note || "flagged teams are left out"}` : ""}. Of ${num(M.catalog_cards)} cards in the catalog, ${num(hit.length + pit.length)} have real playing time.`,
+    `Only teams with at least ${M.min_ab ?? 40} at-bats (hitters) or ${M.min_ip ?? 10} innings (pitchers) with a card count.`,
+    `Each card is pulled toward what cards at its price usually do, and keeps more of its own results the more plate appearances and teams it has: one team's situation moves a card's numbers about twice as much as real differences between cards.`,
+    `The glove part is modeled, since the Leaders tables have no fielding stats. Infield and outfield gloves are priced by what they do to the team total that double plays and throws on the bases are rolled against (the model's double-play rate is matched to the real one). Catcher arms are priced from every real steal attempt, assuming runners only go when the steal pays.`,
+    `Versions of a card that print the same numbers are merged.`,
+    `Pitching value uses hits, walks, strikeouts and home runs allowed.`,
+    `There are no win rates: the Leaders tables have player stats, not game outcomes by card.`,
+  ].map((t) => `<li>${esc(t)}</li>`).join("");
+  $("method").innerHTML = `<p>Run values come from the exact game engine, solved for a league built from these games' totals with showdown2000.fun's rules (steals, extra bases, +5 going home and with two outs, stealing 3rd 5 harder). One result is worth: single ${sign(rv["1B"], 2)}, double ${sign(rv["2B"], 2)}, homer ${sign(rv.HR, 2)}, walk ${sign(rv.BB, 2)}, out ${sign(rv.OUT, 2)}, double play ${sign(rv.DP, 2)} extra.</p><p>Bargain = value minus the straight-line fit of value on points within hitters, starters or relievers, weighted by sample size.</p>`;
+  $("about").innerHTML = `A fan project, not affiliated with or endorsed by showdown2000.fun. Card names, numbers and pictures belong to the game. Spotted something wrong? Corrections are welcome on <a href="https://github.com/peterselj/showdown2000analysis" target="_blank" rel="noopener noreferrer">GitHub</a>, where the method is linked.`;
+  $("foot").innerHTML = `<p>Unofficial fan analysis of showdown2000.fun. Stats read ${esc(when)}. <button type="button" class="linkish" id="help-open-2">How to read this</button></p>`;
+  const help = $("help");
+  const openHelp = () => { if (help.showModal) help.showModal(); else help.setAttribute("open", ""); help.scrollTop = 0; };
+  $("help-open").onclick = $("help-open-2").onclick = openHelp;
+  $("help-close").onclick = () => help.close();
+  help.onclick = (e) => { if (e.target === help) help.close(); };   // a click on the dimmed backdrop closes it
   $("chips").innerHTML = HITTER_CHIPS.map((g) => `<button class="chip" data-g="${g}">${g === "All" ? "All hitters" : g}</button>`).join("")
     + ["SP", "RP"].map((g, i) => `<button class="chip${i === 0 ? " sep" : ""}" data-g="${g}">${g}</button>`).join("");
   $("tier-legend").innerHTML = '<span class="lbl">Bargain tier</span>' + TIERS.map(([t], i) => `<span><i class="sw" style="background:var(--t-${t})"></i>${t} ${["top 5%", "next 15%", "middle 30%", "next 30%", "bottom 20%"][i]}</span>`).join("");
@@ -394,14 +798,11 @@ function init() {
   $("q").oninput = (e) => { state.q = e.target.value.trim(); shown = PAGE; save(); render(); };
   $("chips").onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; state.group = b.dataset.g; shown = PAGE; save(); render(); };
   $("more").onclick = () => { shown += PAGE; render(); };
-  $("scatter").onclick = (e) => {
-    const i = +(e.target.dataset?.i ?? -1); if (!(i >= 0)) return;
-    if (i >= shown) { shown = Math.ceil((i + 1) / PAGE) * PAGE; render(); }
-    const el = $("card-" + i); if (!el) return;
-    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-    el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600);
-  };
+  wireCharts();
+  wireCarousel();
   render();
 }
 init();
 </script>
+
+</html>
