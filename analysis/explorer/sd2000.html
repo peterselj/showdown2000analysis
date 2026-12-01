@@ -247,6 +247,8 @@ dialog.card-dlg { width: min(440px, calc(100vw - 20px)); }
 .card-dlg .card { border: 0; padding: 0; }
 .card-dlg .rank { color: var(--muted); font-size: 13px; margin: 0; }
 .card-dlg .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.self-box { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+.self-box input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 </style>
 
 <div class="wrap">
@@ -302,6 +304,7 @@ dialog.card-dlg { width: min(440px, calc(100vw - 20px)); }
     <div class="ctl search"><label for="q" class="lbl">Find</label><input id="q" type="search" placeholder="Player name" autocomplete="off"></div>
     <div class="ctl"><label for="sort">Sort</label><select id="sort"></select></div>
     <div class="ctl"><label for="minpa" class="lbl" id="minlbl">Min PA</label><select id="minpa"></select></div>
+    <div class="ctl" id="self-ctl" hidden><label class="self-box" title="Self-play: games a player plays against his own team. Off: only games against other players."><input type="checkbox" id="selfplay" checked><span class="lbl">Include self-play</span></label></div>
     <div class="ctl"><label class="lbl" for="adjust">Sample adjustment</label><button type="button" class="chip" id="adjust" aria-pressed="true" title="On: each card is pulled toward what cards at its price do, trusting its own results by plate appearances and teams. Off: each card's raw results as played.">On</button></div>
     <div class="ctl"><label for="minteams" class="lbl">Min teams</label><select id="minteams"><option value="1">Any</option><option value="2">2</option><option value="5">5</option><option value="10">10</option><option value="20">20</option></select></div>
     </div>
@@ -343,9 +346,12 @@ dialog.card-dlg { width: min(440px, calc(100vw - 20px)); }
 </dialog>
 
 <script>
-const D = __DATA__;
+// Two pulls of the same cards: all games, and without self-play (games against the player's own
+// team). The "Include self-play" box picks one; DATA.noself is null when the build had no such pull.
+const DATA = { all: __DATA__, noself: __DATA_NOSELF__ };
+let D = DATA.all;
 const $ = (id) => document.getElementById(id);
-const M = D.meta;
+let M = D.meta;
 const TIERS = [["S", .05], ["A", .20], ["B", .50], ["C", .80], ["D", 1.01]];
 const HITTER_CHIPS = ["All", "C", "1B", "2B", "3B", "SS", "LF/RF", "CF", "DH"];
 const NAMES = { All: "hitters", C: "catchers", "1B": "first basemen", "2B": "second basemen", "3B": "third basemen", SS: "shortstops", "LF/RF": "corner outfielders", CF: "center fielders", DH: "designated hitters", SP: "starting pitchers", RP: "relievers and closers" };
@@ -367,7 +373,7 @@ const SORTS = {
   k9: { label: "K / 9", fn: (a, b) => (b.k9 ?? 0) - (a.k9 ?? 0), p: true },
 };
 
-let state = { group: "All", sort: "bargain", q: "", min: 500, minTeams: 1, raw: false };
+let state = { group: "All", sort: "bargain", q: "", min: 500, minTeams: 1, raw: false, self: true };
 try { Object.assign(state, JSON.parse(localStorage.getItem("sd2000-results-v2") || "{}")); } catch (e) {}
 // The address carries the current view (#pos=C&sort=used...), so a copied link opens the same view.
 const GROUPS = ["All", "C", "1B", "2B", "3B", "SS", "LF/RF", "CF", "DH", "SP", "RP"];
@@ -378,6 +384,7 @@ function readHash() {
   if (h.has("min") && MIN_PA.includes(+h.get("min"))) state.min = +h.get("min");
   if (h.has("teams") && [1, 2, 5, 10, 20].includes(+h.get("teams"))) state.minTeams = +h.get("teams");
   if (h.has("raw")) state.raw = h.get("raw") === "1";
+  if (h.has("self")) state.self = h.get("self") !== "0";
   if (h.has("chart")) state.chart = h.get("chart").slice(0, 20);
   if (h.has("q")) state.q = h.get("q").slice(0, 60);
 }
@@ -388,6 +395,7 @@ function writeHash() {
   if (state.min !== 500) h.set("min", state.min);
   if ((state.minTeams || 1) !== 1) h.set("teams", state.minTeams);
   if (state.raw) h.set("raw", "1");
+  if (!state.self && DATA.noself) h.set("self", "0");
   if (state.chart && state.chart !== "value") h.set("chart", state.chart);
   if (state.q) h.set("q", state.q);
   const str = h.toString().replace(/%2F/g, "/");
@@ -409,7 +417,9 @@ const isPitch = () => state.group === "SP" || state.group === "RP";
 const parsePos = (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean).map((x) => { const m = x.match(/^(.+?)\+(\d+)$/); return m ? { pos: m[1], f: +m[2] } : { pos: x, f: 0 }; });
 
 // Tier + rank once per group.
-(function prepare() {
+function prepare() {
+  if (D.prepared_) return;
+  D.prepared_ = true;
   const groups = { H: D.hitters, SP: D.pitchers.filter((p) => p.role === "Starter"), RP: D.pitchers.filter((p) => p.role !== "Starter") };
   for (const [g, list] of Object.entries(groups)) {
     [...list].sort((a, b) => (b.sraw ?? b.s) - (a.sraw ?? a.s)).forEach((c, i, arr) => {
@@ -422,7 +432,13 @@ const parsePos = (s) => String(s || "").split(",").map((x) => x.trim()).filter(B
       if (g === "H") { c.posList = parsePos(c.pos); c.spots = new Set(c.posList.map((p) => p.pos)); }
     });
   }
-})();
+}
+function usePull() {
+  D = state.self || !DATA.noself ? DATA.all : DATA.noself;
+  M = D.meta;
+  prepare();
+}
+usePull();
 
 function members() {
   const minKey = isPitch() ? "bf" : "pa";
@@ -735,7 +751,7 @@ function render() {
   list = [...list].sort(SORTS[sorter].fn);
   renderScatter(list);
   $("g-title").textContent = `${list.length} ${NAMES[state.group]}`;
-  $("g-note").textContent = `${SORTS[sorter].label}. At least ${state.min} ${isPitch() ? "batters faced" : "plate appearances"}${state.minTeams > 1 ? ` and ${state.minTeams} teams` : ""}. ${state.raw ? "Raw results, no sample adjustment." : "Adjusted for sample size and teams."}`;
+  $("g-note").textContent = `${SORTS[sorter].label}. At least ${state.min} ${isPitch() ? "batters faced" : "plate appearances"}${state.minTeams > 1 ? ` and ${state.minTeams} teams` : ""}. ${state.raw ? "Raw results, no sample adjustment." : "Adjusted for sample size and teams."}${DATA.noself && !state.self ? " Self-play games left out." : ""}`;
   $("grid").innerHTML = list.length ? list.slice(0, shown).map(tile).join("") : `<div class="empty">No ${NAMES[state.group]} match.</div>`;
   $("more").hidden = list.length <= shown;
   $("more").textContent = `Show ${Math.min(PAGE, list.length - shown)} more`;
@@ -752,7 +768,7 @@ function render() {
   $("adjust").textContent = state.raw ? "Off" : "On";
 }
 
-function init() {
+function fillText() {
   const rv = M.rv || {};
   const hit = D.hitters, pit = D.pitchers;
   const pa = hit.reduce((a, c) => a + c.pa, 0);
@@ -773,13 +789,24 @@ function init() {
   $("caveat").innerHTML = [
     `Stats come from showdown2000.fun's Leaders tables, read ${when}, pooled across every team that played each card${M.clean ? `; ${M.flagged_note || "flagged teams are left out"}` : ""}. Of ${num(M.catalog_cards)} cards in the catalog, ${num(hit.length + pit.length)} have real playing time.`,
     `Only teams with at least ${M.min_ab ?? 40} at-bats (hitters) or ${M.min_ip ?? 10} innings (pitchers) with a card count.`,
-    `Each card is pulled toward what cards at its price usually do, and keeps more of its own results the more plate appearances and teams it has: one team's situation moves a card's numbers about twice as much as real differences between cards.`,
+    `Each card is pulled toward what cards at its price usually do, and keeps more of its own results the more plate appearances and teams it has: one team's situation (who it plays and how) can move a card's numbers as much as real differences between cards, or more.`,
     `The glove part is modeled, since the Leaders tables have no fielding stats. Infield and outfield gloves are priced by what they do to the team total that double plays and throws on the bases are rolled against (the model's double-play rate is matched to the real one). Catcher arms are priced from every real steal attempt, assuming runners only go when the steal pays.`,
     `Versions of a card that print the same numbers are merged.`,
     `Pitching value uses hits, walks, strikeouts and home runs allowed.`,
     `There are no win rates: the Leaders tables have player stats, not game outcomes by card.`,
+    ...(DATA.noself ? [state.self
+      ? `Includes self-play (games a player plays against his own team). Untick "Include self-play" to count only games against other players.`
+      : `Self-play is left out: only games against other players count, so fewer cards reach the cutoffs.`] : []),
   ].map((t) => `<li>${esc(t)}</li>`).join("");
   $("method").innerHTML = `<p>Run values come from the exact game engine, solved for a league built from these games' totals with showdown2000.fun's rules (steals, extra bases, +5 going home and with two outs, stealing 3rd 5 harder). One result is worth: single ${sign(rv["1B"], 2)}, double ${sign(rv["2B"], 2)}, homer ${sign(rv.HR, 2)}, walk ${sign(rv.BB, 2)}, out ${sign(rv.OUT, 2)}, double play ${sign(rv.DP, 2)} extra.</p><p>Bargain = value minus the straight-line fit of value on points within hitters, starters or relievers, weighted by sample size.</p>`;
+}
+
+function init() {
+  const when = niceDate(M.collected);
+  fillText();
+  $("self-ctl").hidden = !DATA.noself;
+  $("selfplay").checked = state.self;
+  $("selfplay").onchange = (e) => { state.self = e.target.checked; usePull(); shown = PAGE; save(); fillText(); render(); };
   $("about").innerHTML = `A fan project, not affiliated with or endorsed by showdown2000.fun. Card names, numbers and pictures belong to the game. Spotted something wrong? Corrections are welcome on <a href="https://github.com/peterselj/showdown2000analysis" target="_blank" rel="noopener noreferrer">GitHub</a>, where the method is linked.`;
   $("foot").innerHTML = `<p>Unofficial fan analysis of showdown2000.fun. Stats read ${esc(when)}. <button type="button" class="linkish" id="help-open-2">How to read this</button></p>`;
   const help = $("help");

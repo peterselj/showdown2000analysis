@@ -135,6 +135,20 @@ gold refractor and refractor versions become one card with 36 teams). Versions w
 printed numbers, like a faster All-Star card, stay separate. Each card links to its picture on
 img.showdown2000.fun; `python scripts/check_card_images.py` confirms which links exist.
 
+### Self-play
+
+Self-play means games a player plays against his own team. There's a lot of it: in the 2026-12-01
+read, about two-thirds of plate appearances (0.41M of 1.15M remain without it) came from self-play,
+and many teams play nothing else. The Leaders tables can't leave it out, but each team's page in the
+app can (`getTeamRoster` with `excludeSelfPlay`), so the 2026-12-01 pull reads every team's
+per-card season stats twice, with and without self-play (the site owner asked for this view).
+`scripts/convert_sd2000_rosters.py` turns that read into two pulls, `data/raw/` (all games) and
+`data/raw/no_self_play/`, with the same cutoffs; farm/test teams are flagged from their all-games
+totals and left out of both. `build_sd2000.py` values both and the page's **Include self-play** box
+switches between them (`#self=0` in a link opens it unticked). Without self-play fewer cards reach
+the cutoffs (1,450 vs 2,366), and steals pay more against other players, so weak catcher arms cost
+more (+5: -0.38 vs -0.14 runs a game).
+
 ### How the showdown2000.fun data was collected
 
 showdown2000.fun's cards and stats are only visible inside its app after signing in, and its
