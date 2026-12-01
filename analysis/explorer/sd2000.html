@@ -550,7 +550,17 @@ function drawChart(svg, list, o) {
   g += `<text class="axis-title" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${esc(o.xLabel)}</text>`;
   g += `<text class="axis-title" transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${esc(o.yLabel)}</text>`;
   if (o.refY != null && !o.noRef) g += `<line class="ref" x1="${L}" x2="${W - R}" y1="${Y(o.refY)}" y2="${Y(o.refY)}"/>`;
-  if (o.fit) g += `<line class="fit" x1="${Xt(xa.lo)}" y1="${Y(o.fit(xa.lo))}" x2="${Xt(xa.hi)}" y2="${Y(o.fit(xa.hi))}"/>`;
+  if (o.fit) {
+    // Cut the line where it leaves the plot box. Clamping its ends instead would bend it flatter than it is.
+    let x1 = xa.lo, x2 = xa.hi;
+    const f1 = o.fit(x1), f2 = o.fit(x2);
+    if (f2 !== f1) {
+      const at = (y) => x1 + (y - f1) / (f2 - f1) * (x2 - x1);
+      const [a, b] = f2 > f1 ? [at(ya.lo), at(ya.hi)] : [at(ya.hi), at(ya.lo)];
+      x1 = Math.max(x1, a); x2 = Math.min(x2, b);
+    } else if (f1 < ya.lo || f1 > ya.hi) x2 = x1;
+    if (x2 > x1) g += `<line class="fit" x1="${Xt(x1)}" y1="${Y(o.fit(x1))}" x2="${Xt(x2)}" y2="${Y(o.fit(x2))}"/>`;
+  }
   const maxTm = Math.max(...pts.map((p) => p.c.tm));
   const pos = new Map();
   // Bigger dots first, so small ones stay on top where they can still be reached.
