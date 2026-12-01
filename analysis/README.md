@@ -138,7 +138,7 @@ img.showdown2000.fun; `python scripts/check_card_images.py` confirms which links
 ### Self-play
 
 Self-play means games a player plays against his own team. There's a lot of it: in the 2026-12-01
-read, about two-thirds of plate appearances (0.41M of 1.15M remain without it) came from self-play,
+read, about two-thirds of plate appearances (0.33M of 0.94M remain without it) came from self-play,
 and many teams play nothing else. The Leaders tables can't leave it out, but each team's page in the
 app can (`getTeamRoster` with `excludeSelfPlay`), so the 2026-12-01 pull reads every team's
 per-card season stats twice, with and without self-play (the site owner asked for this view).
@@ -146,8 +146,19 @@ per-card season stats twice, with and without self-play (the site owner asked fo
 `data/raw/no_self_play/`, with the same cutoffs; farm/test teams are flagged from their all-games
 totals and left out of both. `build_sd2000.py` values both and the page's **Include self-play** box
 switches between them (`#self=0` in a link opens it unticked). Without self-play fewer cards reach
-the cutoffs (1,450 vs 2,366), and steals pay more against other players, so weak catcher arms cost
-more (+5: -0.38 vs -0.14 runs a game).
+the cutoffs (1,331 vs 2,242), and steals pay more against other players, so weak catcher arms cost
+more (+5: -0.17 vs -0.10 runs a game).
+
+### Stats credited by card id
+
+The game keeps one stats row per player per team and labels it with whichever version of the
+player is on the roster now, so a team that swapped versions shows the old card's games under the
+new card (the "10-point Griffey 2010" with 295 home runs and no Homer on its chart was mostly his
+610-point 1996 card). Each team-page row lists the `card_ids` it really covers, and
+`convert_sd2000_rosters.py` credits the row to that card: in the 2026-12-01 read, 199 rows were
+relabeled and 1,449 rows that mix differently printed cards were left out (they can't be split;
+about 17% of at-bats, skewed to star cards: 446 vs 338 points on average). The Leaders tables have
+the same mislabeling and no card ids, so Leaders-based pulls (`convert_sd2000_raw.py`) can't fix it.
 
 ### How the showdown2000.fun data was collected
 
