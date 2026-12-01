@@ -205,7 +205,7 @@ def build_data(clean: bool, write_csv: bool = True) -> dict:
         "cs": int(x["CS"]), "dp": int(x["DP"]), "bb": int(x["BB"]), "so": int(x["SO"]),
         "obp": r(x["obp"], 3), "slg": r(x["slg"], 3), "bat": r(x["raa_per_game"]), "braw": r(x["raa_per_game_raw"]), "sraw": r(x["surplus_raw"]), "run": r(x["running_runs"] / max(x["G"], 1)),
         "gl": {k: r(v) for k, v in x["glove"].items()}, "v": r(x["value"]), "s": r(x["surplus"]),
-        "ver": x["versions"], "pr": x["points_range"], "img": card_images(x, "HITTER"), "tr": r(x["trust"], 2),
+        "ver": x["versions"], "pr": x["points_range"], "img": card_images(x, "HITTER"), "tr": r(x["trust"], 2), "_k": x["key"],
     } for _, x in hb.iterrows()]
     pitchers = [{
         "n": x["name"], "y": int(x["year"]), "t": x["team"], "p": int(x["points"]), "ctl": int(x["command"]),
@@ -214,7 +214,7 @@ def build_data(clean: bool, write_csv: bool = True) -> dict:
         "whip": r((x["H"] + x["BB"]) / x["IP"] if x["IP"] else np.nan, 3), "k9": r(x["SO"] * 9 / x["IP"] if x["IP"] else np.nan, 2),
         "bf": int(x["BF"]), "v": r(x["runs_saved_per_9"]), "s": r(x["surplus"]),
         "vraw": r(x["runs_saved_per_9_raw"]), "sraw": r(x["surplus_raw"]),
-        "ver": x["versions"], "pr": x["points_range"], "img": card_images(x, "PITCHER"), "tr": r(x["trust"], 2),
+        "ver": x["versions"], "pr": x["points_range"], "img": card_images(x, "PITCHER"), "tr": r(x["trust"], 2), "_k": x["key"],
     } for _, x in pv.iterrows()]
     findings = make_findings(hb, pv, rv, tables, steals, gb_share, sh)
     for f in findings:
@@ -249,6 +249,22 @@ def build_data(clean: bool, write_csv: bool = True) -> dict:
 NO_SELF_PLAY = ROOT / "data" / "raw" / "no_self_play"
 
 
+def add_self_share(data: dict, data_ns: dict, ns_pa: pd.Series, ns_ip: pd.Series) -> None:
+    """Give each card "sf": the share of its plate appearances (hitters) or innings (pitchers) that came
+    in self-play. Both pulls show the all-games figure, so the number doesn't change with the switch.
+    The no-self-play side is read from the raw pull, so a team whose games with the card were nearly
+    all self-play counts as 0 there (it falls under 80 AB / 23 IP), not as missing."""
+    share = {}
+    for kind, size, ns in (("hitters", "pa", ns_pa), ("pitchers", "ipt", ns_ip)):
+        for c in data[kind]:
+            tot = c[size] or 0
+            if tot > 0:
+                share[c["_k"]] = round(min(1.0, max(0.0, 1 - float(ns.get(c["_k"], 0)) / tot)), 2)
+    for d in (data, data_ns):
+        for c in d["hitters"] + d["pitchers"]:
+            c["sf"] = share.get(c["_k"])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true", help="include the flagged teams")
@@ -264,8 +280,14 @@ def main() -> None:
         all_raw, sd2000.RAW = sd2000.RAW, NO_SELF_PLAY
         try:
             data_ns = build_data(clean, write_csv=False)
+            ns_pa = sd2000.load_hitters().set_index("key")["PA"]
+            ns_ip = sd2000.load_pitchers().set_index("key")["IP"]
         finally:
             sd2000.RAW = all_raw
+        add_self_share(data, data_ns, ns_pa, ns_ip)
+    for d in (data, data_ns):
+        for c in (d or {}).get("hitters", []) + (d or {}).get("pitchers", []):
+            c.pop("_k", None)
 
     # explorer/sd2000.html is the whole page (same file as the live site's index.html, with the data
     # swapped for __DATA__ / __DATA_NOSELF__ and the share-card text for __OG_DESC__).

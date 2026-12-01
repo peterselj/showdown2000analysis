@@ -274,6 +274,7 @@ dialog.card-dlg { width: min(440px, calc(100vw - 20px)); }
         <dt>Tier</dt><dd>Bargain rank among hitters, starters or relievers, or among the position you picked (the glove counts, so a card can rank higher at one position than another): S top 5%, A next 15%, B next 30%, C next 30%, D bottom 20%.</dd>
         <dt>Used by</dt><dd>How many teams gave the card real playing time, and the games it played for them.</dd>
         <dt>Own results count</dt><dd>How much the card's own results are trusted. The rest is what cards at its price usually do. More plate appearances and more teams mean more trust. Turn <b>Sample adjustment</b> off to see each card's raw results as played.</dd>
+        <dt>Self-play</dt><dd>Share of the card's plate appearances (innings for pitchers) that came in games against the player's own team, counting all games. A high share means one or two players' solo games shape its numbers; untick <b>Include self-play</b> to see it without them.</dd>
         <dt>Card picture</dt><dd>Click a player's name to open the card on showdown2000.fun.</dd>
       </dl>
     </section>
@@ -501,7 +502,7 @@ function tile(c, idx) {
     </div>
     <div class="attrs">${attrs}</div>
     ${versHtml}
-    <div class="usage"><div class="k">Used by <b>${c.tm}</b> team${c.tm === 1 ? "" : "s"} · ${c.g.toLocaleString()} G${state.raw ? " · raw results" : (c.tr != null ? ` · <span title="How much this card's own results count; the rest is what cards at its price usually do. More plate appearances and more teams mean more trust.">own results count ${Math.round(c.tr * 100)}%</span>` : "")}</div><div class="bar-u" aria-hidden="true"><i style="width:${(use * 100).toFixed(1)}%"></i></div></div>
+    <div class="usage"><div class="k">Used by <b>${c.tm}</b> team${c.tm === 1 ? "" : "s"} · ${c.g.toLocaleString()} G${selfPart(c)}${state.raw ? " · raw results" : (c.tr != null ? ` · <span title="How much this card's own results count; the rest is what cards at its price usually do. More plate appearances and more teams mean more trust.">own results count ${Math.round(c.tr * 100)}%</span>` : "")}</div><div class="bar-u" aria-hidden="true"><i style="width:${(use * 100).toFixed(1)}%"></i></div></div>
     <div class="line">${line}</div>
     ${split}
     <div class="stats">
@@ -677,6 +678,8 @@ function ringAll(i) {
     dot.ownerSVGElement.appendChild(r);
   });
 }
+// Share of the card's plate appearances (innings for pitchers) that came in self-play, from the all-games pull.
+const selfPart = (c) => c.sf == null ? "" : ` · <span title="Share of this card's ${c.grp === "H" ? "plate appearances" : "innings"} that came in self-play (games against the player's own team), counting all games.">${Math.round(c.sf * 100)}% self-play</span>`;
 function statLine(c) {
   return c.grp === "H"
     ? `OBP ${f3(c.obp)} · SLG ${f3(c.slg)} · ${c.hr} HR · ${c.sb} SB${c.sp != null ? ` · Spd ${c.sp}` : ""}`
@@ -689,7 +692,7 @@ function showTip(dot, pin) {
   tip.innerHTML = `<div class="t-nm"><i style="background:var(--t-${c.tier})">${c.tier}</i>${esc(c.n)}</div>
     <div class="t-meta">${esc([c.y, c.t, `${c.p} pts`, pitch ? c.role : c.pos].filter(Boolean).join(" · "))}</div>
     <div class="t-line">${esc(statLine(c))}</div>
-    <div class="t-line">Value ${sign(c.v_, d)} · Bargain ${sign(c.s_, d)} · ${c.tm} team${c.tm === 1 ? "" : "s"}</div>
+    <div class="t-line">Value ${sign(c.v_, d)} · Bargain ${sign(c.s_, d)} · ${c.tm} team${c.tm === 1 ? "" : "s"}${selfPart(c)}</div>
     ${pin ? `<button type="button" class="t-btn" id="tip-open">Full stats</button>` : `<div class="t-hint">Double-click for full stats</div>`}`;
   tip.classList.toggle("pinned", pin);
   tip.hidden = false;
