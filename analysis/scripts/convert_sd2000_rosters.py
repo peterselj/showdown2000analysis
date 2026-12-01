@@ -79,13 +79,23 @@ FLAGGED = flagged_teams()
 clean = lambda s: str(s).replace("|", "/").replace("\n", " ").strip()  # noqa: E731
 
 
+def card_role(fn):
+    return catalog.get(fn, {}).get("player_role")
+
+
 def write_pull(key, out_dir):
     hit, pit = {}, {}
     used, rows_b, rows_p, missing = set(), 0, 0, set()
+    off_role = [0, 0]
     for tid, t in teams.items():
         d = t[key]
-        qb = [r for r in d["bat"] if num(r[6]) >= MIN_AB]
-        qp = [r for r in d["pit"] if innings(r[6]) >= MIN_IP]
+        # Pitchers bat and two-way cards (Ruth, Ohtani) get used both ways in games, so a team's page
+        # can show batting for a pitcher card and pitching for a hitter card. Value each card only in
+        # its own role: a pitcher card's Control is not an On-Base, and its batting is not a hitter card.
+        qb = [r for r in d["bat"] if num(r[6]) >= MIN_AB and card_role(r[0]) != "Pitcher"]
+        qp = [r for r in d["pit"] if innings(r[6]) >= MIN_IP and card_role(r[0]) != "Hitter"]
+        off_role[0] += sum(1 for r in d["bat"] if num(r[6]) >= MIN_AB and card_role(r[0]) == "Pitcher")
+        off_role[1] += sum(1 for r in d["pit"] if innings(r[6]) >= MIN_IP and card_role(r[0]) == "Hitter")
         if qb or qp:
             used.add(tid)
         if tid in FLAGGED:
@@ -138,7 +148,8 @@ def write_pull(key, out_dir):
     }
     (out_dir / "sd2000_meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"{'all games' if key == 'all' else 'no self-play'}: {len(hit)} hitter cards, {len(pit)} pitcher cards, "
-          f"{rows_b} batting + {rows_p} pitching lines, {len(used)} teams ({n_flag} flagged)"
+          f"{rows_b} batting + {rows_p} pitching lines, {len(used)} teams ({n_flag} flagged); left out "
+          f"{off_role[0]} pitcher-card batting and {off_role[1]} hitter-card pitching lines"
           + (f"; {len(missing)} cards not in the catalog" if missing else ""))
 
 
