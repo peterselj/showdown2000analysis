@@ -162,7 +162,12 @@ def write_pull(key, out_dir):
                 c["player_name"], year, team, tag, int(num(c["points"])), int(num(c["command"])), ip_card, role,
                 len(e["teams"]), gs, round(e["ip"], 2), w, l, sv, h, r, er, bb, so, hr]) + "\n")
     n_flag = len([t for t in FLAGGED if t in used])
+    # The league as it really plays: every team's runs allowed over its innings (bench and all, not
+    # just the 80 AB / 23 IP lines the card values use), leaving out the flagged teams.
+    ip_all = sum(innings(t[key]["tp"][0]) for tid, t in teams.items() if tid not in FLAGGED)
+    r_all = sum(t[key]["tp"][1] for tid, t in teams.items() if tid not in FLAGGED)
     meta = {
+        "league_runs_per_9_actual": round(r_all * 9 / ip_all, 2) if ip_all else None,
         "collected": DATE,
         "source": "showdown2000.fun team pages (every team's per-card season stats) and My Collection > All Cards, "
                   "read through the app while signed in",
