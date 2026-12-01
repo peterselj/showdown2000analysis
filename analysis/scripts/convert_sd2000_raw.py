@@ -132,6 +132,9 @@ def pool(rows, qualifies, kind):
         c = card_for(r)
         if c is None:
             missing.add(r["file_name"]); continue
+        # value each card only in its own role (pitchers bat; Ruth/Ohtani cards get used both ways)
+        if c["player_role"] != ("Hitter" if kind == "H" else "Pitcher"):
+            continue
         nrows += 1
         key = (r["file_name"], c["points"])
         e = cards.setdefault(key, {"card": c, "row": r, "teams": set(), "sum": defaultdict(float)})
