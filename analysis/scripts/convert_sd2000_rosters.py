@@ -83,12 +83,39 @@ def card_role(fn):
     return catalog.get(fn, {}).get("player_role")
 
 
+BY_ID = {c["card_id"]: c for c in catalog.values()}
+PRINT = ("player_name", "card_year", "team", "player_role", "command", "numeric_speed", "speed", "positions_defense", "ip")
+
+
+def resolve(r, fix):
+    """The game labels a team's stats row with the version of the player on its roster now, but the
+    stats can come from a version it played earlier (Griffey 2010's row held his 1996 card's games).
+    Each row's card_ids say which cards it really covers: credit the row to that card. A row that
+    mixes cards with different printed numbers can't be split, so it is left out."""
+    ids = r[16].split() if len(r) > 16 else []
+    if not ids:
+        fix["no ids"] += 1
+        return r
+    cards = [BY_ID.get(i) for i in ids]
+    if any(c is None for c in cards):
+        fix["unknown card"] += 1
+        return None
+    if any(tuple(c[k] for k in PRINT) != tuple(cards[0][k] for k in PRINT) for c in cards[1:]):
+        fix["mixed cards (left out)"] += 1
+        return None
+    if cards[0]["file_name"] != r[0]:
+        fix["relabeled"] += 1
+    return [cards[0]["file_name"]] + list(r[1:])
+
+
 def write_pull(key, out_dir):
     hit, pit = {}, {}
     used, rows_b, rows_p, missing = set(), 0, 0, set()
     off_role = [0, 0]
+    fix = defaultdict(int)
     for tid, t in teams.items():
-        d = t[key]
+        d = {"bat": [x for x in (resolve(r, fix) for r in t[key]["bat"]) if x],
+             "pit": [x for x in (resolve(r, fix) for r in t[key]["pit"]) if x]}
         # Pitchers bat and two-way cards (Ruth, Ohtani) get used both ways in games, so a team's page
         # can show batting for a pitcher card and pitching for a hitter card. Value each card only in
         # its own role: a pitcher card's Control is not an On-Base, and its batting is not a hitter card.
@@ -135,7 +162,12 @@ def write_pull(key, out_dir):
                 c["player_name"], year, team, tag, int(num(c["points"])), int(num(c["command"])), ip_card, role,
                 len(e["teams"]), gs, round(e["ip"], 2), w, l, sv, h, r, er, bb, so, hr]) + "\n")
     n_flag = len([t for t in FLAGGED if t in used])
+    # The league as it really plays: every team's runs allowed over its innings (bench and all, not
+    # just the 80 AB / 23 IP lines the card values use), leaving out the flagged teams.
+    ip_all = sum(innings(t[key]["tp"][0]) for tid, t in teams.items() if tid not in FLAGGED)
+    r_all = sum(t[key]["tp"][1] for tid, t in teams.items() if tid not in FLAGGED)
     meta = {
+        "league_runs_per_9_actual": round(r_all * 9 / ip_all, 2) if ip_all else None,
         "collected": DATE,
         "source": "showdown2000.fun team pages (every team's per-card season stats) and My Collection > All Cards, "
                   "read through the app while signed in",
@@ -150,7 +182,8 @@ def write_pull(key, out_dir):
     print(f"{'all games' if key == 'all' else 'no self-play'}: {len(hit)} hitter cards, {len(pit)} pitcher cards, "
           f"{rows_b} batting + {rows_p} pitching lines, {len(used)} teams ({n_flag} flagged); left out "
           f"{off_role[0]} pitcher-card batting and {off_role[1]} hitter-card pitching lines"
-          + (f"; {len(missing)} cards not in the catalog" if missing else ""))
+          + (f"; {len(missing)} cards not in the catalog" if missing else "")
+          + "\n   stats rows by card id: " + ", ".join(f"{k} {v}" for k, v in sorted(fix.items())))
 
 
 print(f"{len(teams)} teams read on {read.get('read', '?')[:10]}; {len(read.get('fail', []))} could not be read")

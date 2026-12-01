@@ -778,7 +778,11 @@ function fillText() {
   $("tiles").innerHTML = tiles([
     ["Cards played", num(hit.length + pit.length), `${num(hit.length)} hitters, ${num(pit.length)} pitchers`],
     ["Teams", num(M.teams_total), `${(pa / 1e6).toFixed(2)}M plate appearances`],
-    ["League scoring", `${M.league_runs_per_9}`, "runs per 9 innings"],
+    // Real scoring (every team's runs allowed over its innings) when the pull has it; older pulls only
+    // carry the model league's figure.
+    M.league_runs_per_9_actual != null
+      ? ["League scoring", M.league_runs_per_9_actual.toFixed(2), "runs per 9 innings, every game"]
+      : ["League scoring", `${M.league_runs_per_9}`, "runs per 9 innings"],
   ]);
   $("f-tiles").innerHTML = tiles([
     ["A steal is worth", `${sign(rv.SB, 2)}`, `runs; caught stealing ${sign(rv.CS, 2)}`],
@@ -798,7 +802,7 @@ function fillText() {
       ? `Includes self-play (games a player plays against his own team). Untick "Include self-play" to count only games against other players.`
       : `Self-play is left out: only games against other players count, so fewer cards reach the cutoffs.`] : []),
   ].map((t) => `<li>${esc(t)}</li>`).join("");
-  $("method").innerHTML = `<p>Run values come from the exact game engine, solved for a league built from these games' totals with showdown2000.fun's rules (steals, extra bases, +5 going home and with two outs, stealing 3rd 5 harder). One result is worth: single ${sign(rv["1B"], 2)}, double ${sign(rv["2B"], 2)}, homer ${sign(rv.HR, 2)}, walk ${sign(rv.BB, 2)}, out ${sign(rv.OUT, 2)}, double play ${sign(rv.DP, 2)} extra.</p><p>Bargain = value minus the straight-line fit of value on points within hitters, starters or relievers, weighted by sample size.</p>`;
+  $("method").innerHTML = `<p>Run values come from the exact game engine, solved for a league built from these games' totals with showdown2000.fun's rules (steals, extra bases, +5 going home and with two outs, stealing 3rd 5 harder). One result is worth: single ${sign(rv["1B"], 2)}, double ${sign(rv["2B"], 2)}, homer ${sign(rv.HR, 2)}, walk ${sign(rv.BB, 2)}, out ${sign(rv.OUT, 2)}, double play ${sign(rv.DP, 2)} extra.</p>${M.league_runs_per_9_actual != null ? `<p>That model league is built from the cards' qualifying lines (${M.min_ab} at-bats or ${M.min_ip} innings with a team), so it is made of regulars and scores ${M.league_runs_per_9} runs per 9; the whole league, bench and all, scores ${M.league_runs_per_9_actual.toFixed(2)} (the number at the top).</p>` : ""}<p>Bargain =value minus the straight-line fit of value on points within hitters, starters or relievers, weighted by sample size.</p>`;
 }
 
 function init() {
