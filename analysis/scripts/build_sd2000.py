@@ -56,21 +56,29 @@ def _known_images():
     return _KNOWN
 
 
-def make_findings(hb: pd.DataFrame, pv: pd.DataFrame, rv: dict, tables: dict, steals: dict, gb_share: float) -> list[str]:
-    """Plain-language headline results, recomputed from the data on every build."""
+def make_findings(hb: pd.DataFrame, pv: pd.DataFrame, rv: dict, tables: dict, steals: dict, gb_share: float,
+                  spread: dict) -> list[str]:
+    """Plain-language headline results, recomputed from the data on every build. Every claim's wording
+    follows the numbers, so the same build can describe a different pull (e.g. without self-play)."""
     out = []
     big = hb[hb["PA"] >= 500]
     wide = hb[hb["teams"] >= 10]
     r = np.corrcoef(wide["points"], wide["raa_pa"])[0, 1]
+    ratio = spread["team_sd"] / spread["talent_sd"] if spread["talent_sd"] else 0.0
+    how_much = (f"about {ratio:.1f} times as much as" if ratio >= 1.15 else
+                "about as much as" if ratio >= 0.85 else "less than")
     out.append(f"Points predict real results well: for the {len(wide)} hitter cards used by 10+ teams, price and "
                f"real runs per plate appearance correlate at {r:.2f}. One team's results are another matter: who a team "
-               f"plays and how it plays moves a card's numbers about twice as much as real differences between cards, "
-               f"so a card used by one or two teams is mostly pulled back to its price (each card shows how much its "
+               f"plays and how it plays moves a card's numbers {how_much} real differences between cards do, "
+               f"so a card used by one or two teams is pulled back toward its price (each card shows how much its "
                f"own results count).")
 
     fast, rest = big[big["speed"] >= 24], big[big["speed"] < 24]
     if len(fast):
-        out.append(f"Very fast runners (Speed 24+) are the clearest hitter bargain: {len(fast)} cards average "
+        edge = fast["surplus"].mean() - rest["surplus"].mean()
+        lead = ("are the clearest hitter bargain" if edge >= 0.03 else
+                "are priced about right" if edge > -0.03 else "cost more than they return")
+        out.append(f"Very fast runners (Speed 24+) {lead}: {len(fast)} cards average "
                    f"{fast['surplus'].mean():+.2f} runs a game above their price (everyone else {rest['surplus'].mean():+.2f}), "
                    f"stealing {fast['sb_per_game'].mean():.1f} bases a game. A steal is worth {rv['SB']:+.2f} runs, "
                    f"caught stealing {rv['CS']:+.2f}, so stealing 2nd pays only at "
@@ -124,12 +132,8 @@ def make_findings(hb: pd.DataFrame, pv: pd.DataFrame, rv: dict, tables: dict, st
     return out
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--all", action="store_true", help="include the flagged teams")
-    args = ap.parse_args()
-    clean = not args.all
-
+def build_data(clean: bool, write_csv: bool = True) -> dict:
+    """Value every card from the pull in sd2000.RAW and return the page's data object."""
     bat = sd2000.load_hitters()
     pit = sd2000.load_pitchers()
 
@@ -187,8 +191,9 @@ def main() -> None:
             pfits_raw[staff]["intercept"] + pfits_raw[staff]["slope"] * g["points"])
 
     OUT.mkdir(exist_ok=True)
-    hb.drop(columns=["glove"]).sort_values("surplus", ascending=False).to_csv(OUT / "sd2000_hitters.csv", index=False)
-    pv.sort_values("surplus", ascending=False).to_csv(OUT / "sd2000_pitchers.csv", index=False)
+    if write_csv:
+        hb.drop(columns=["glove"]).sort_values("surplus", ascending=False).to_csv(OUT / "sd2000_hitters.csv", index=False)
+        pv.sort_values("surplus", ascending=False).to_csv(OUT / "sd2000_pitchers.csv", index=False)
 
     total_teams = int(sd2000.read_meta().get("teams_total", hb["teams"].max()))
     meta = sd2000.read_meta()
@@ -211,7 +216,7 @@ def main() -> None:
         "vraw": r(x["runs_saved_per_9_raw"]), "sraw": r(x["surplus_raw"]),
         "ver": x["versions"], "pr": x["points_range"], "img": card_images(x, "PITCHER"), "tr": r(x["trust"], 2),
     } for _, x in pv.iterrows()]
-    findings = make_findings(hb, pv, rv, tables, steals, gb_share)
+    findings = make_findings(hb, pv, rv, tables, steals, gb_share, sh)
     for f in findings:
         print("-", f)
     data = {
@@ -228,24 +233,6 @@ def main() -> None:
         "fit": {"hitters": hfit, **pfits}, "fit_raw": {"hitters": hfit_raw, **pfits_raw},
         "hitters": hitters, "pitchers": pitchers,
     }
-    # explorer/sd2000.html is the whole page (same file as the live site's index.html, with the data
-    # swapped for __DATA__ and the share-card text for __OG_DESC__).
-    template = (ROOT / "explorer" / "sd2000.html").read_text(encoding="utf-8")
-    og = (f"{len(hitters) + len(pitchers):,} cards valued from real games across {total_teams:,} teams: "
-          "who uses them, what they did, and which are bargains for their points.")
-    template = template.replace("__OG_DESC__", og)
-    blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
-    out = OUT / "showdown2000-explorer.html"
-    out.write_text(template.replace("__DATA__", blob), encoding="utf-8")
-
-    # Public copy for GitHub Pages: a complete HTML document, without other players' team names.
-    public = json.loads(json.dumps(data))
-    public["meta"].pop("flagged", None)
-    pblob = json.dumps(public, separators=(",", ":")).replace("</", "<\\/")
-    site = OUT / "site"
-    site.mkdir(exist_ok=True)
-    (site / "index.html").write_text(template.replace("__DATA__", pblob), encoding="utf-8", newline="\n")
-
     print(f"League: {rv['runs_per_9']:.2f} runs/9; run values " + ", ".join(f"{k} {rv[k]:+.3f}" for k in ("1B", "2B", "HR", "BB", "OUT", "SB", "CS", "DP")))
     print(f"Grounder share calibrated to real double plays: {gb_share:.3f}")
     print(dp_check[["speed", "real_dp_per_pa", "model_dp_per_pa"]].round(4).to_string())
@@ -255,7 +242,55 @@ def main() -> None:
     print("Catcher arm, fixed attempts:  " + ", ".join(f"+{k} {v:+.3f}" for k, v in steals["fixed"].items()))
     for sp in ("1B", "2B", "3B", "SS", "LF/RF", "CF"):
         print(f"{sp:>5} (avg +{spot_avg[sp]:.1f}): " + ", ".join(f"+{k} {v:+.3f}" for k, v in tables[sp].items()))
-    print(f"{len(hb)} hitters, {len(pv)} pitchers valued; wrote {out} ({out.stat().st_size / 1e6:.2f} MB)")
+    print(f"{len(hb)} hitters, {len(pv)} pitchers valued")
+    return data
+
+
+NO_SELF_PLAY = ROOT / "data" / "raw" / "no_self_play"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--all", action="store_true", help="include the flagged teams")
+    args = ap.parse_args()
+    clean = not args.all
+
+    data = build_data(clean)
+    # Same cards and rules, with games a player played against his own team left out
+    # (data/raw/no_self_play/, same three files). The page's "Include self-play" box switches between them.
+    data_ns = None
+    if (NO_SELF_PLAY / "sd2000_hitters.psv").exists():
+        print("\n==== Without self-play ====")
+        all_raw, sd2000.RAW = sd2000.RAW, NO_SELF_PLAY
+        try:
+            data_ns = build_data(clean, write_csv=False)
+        finally:
+            sd2000.RAW = all_raw
+
+    # explorer/sd2000.html is the whole page (same file as the live site's index.html, with the data
+    # swapped for __DATA__ / __DATA_NOSELF__ and the share-card text for __OG_DESC__).
+    template = (ROOT / "explorer" / "sd2000.html").read_text(encoding="utf-8")
+    m = data["meta"]
+    og = (f"{len(data['hitters']) + len(data['pitchers']):,} cards valued from real games across {m['teams_total']:,} teams: "
+          "who uses them, what they did, and which are bargains for their points.")
+    template = template.replace("__OG_DESC__", og)
+    js = lambda d: json.dumps(d, separators=(",", ":")).replace("</", "<\\/")  # noqa: E731
+
+    def public(d):
+        if d is None:
+            return None
+        d = json.loads(json.dumps(d))
+        d["meta"].pop("flagged", None)   # other players' team names stay out of the public page
+        return d
+
+    out = OUT / "showdown2000-explorer.html"
+    out.write_text(template.replace("__DATA_NOSELF__", js(data_ns)).replace("__DATA__", js(data)), encoding="utf-8")
+    site = OUT / "site"
+    site.mkdir(exist_ok=True)
+    page = template.replace("__DATA_NOSELF__", js(public(data_ns))).replace("__DATA__", js(public(data)))
+    (site / "index.html").write_text(page, encoding="utf-8", newline="\n")
+    print(f"Wrote {out} and {site / 'index.html'} ({len(page.encode()) / 1e6:.2f} MB)"
+          + ("" if data_ns else "; no data/raw/no_self_play/, so the self-play switch is hidden"))
 
 
 if __name__ == "__main__":
