@@ -23,7 +23,7 @@ URL = "https://www.showdownbot.com/api/cards/search"
 PAGE = 5000  # the endpoint's maximum page size
 HEADERS = {
     "Content-Type": "application/json",
-    "User-Agent": "showdown-online card analysis (github.com/peterselj/showdownOnline)",
+    "User-Agent": "showdown-online card analysis (github.com/peterselj/showdown2000analysis)",
 }
 
 
